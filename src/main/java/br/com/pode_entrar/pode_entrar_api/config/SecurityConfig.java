@@ -1,0 +1,103 @@
+// Define que este arquivo pertence à pasta config.
+package br.com.pode_entrar.pode_entrar_api.config;
+
+// Importa o filtro JWT.
+import br.com.pode_entrar.pode_entrar_api.security.JwtAuthenticationFilter;
+// Importa Lombok.
+import lombok.RequiredArgsConstructor;
+// Importa configurações do Spring.
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+// Importa HTTP.
+import org.springframework.http.HttpMethod;
+// Importa autenticação.
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+// Importa BCrypt.
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+// Importa filtros e configurações adicionais.
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+// Importa CORS.
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+// Importa Arrays.
+import java.util.Arrays;
+
+// Diz que é configuração.
+@Configuration
+// Habilita segurança web.
+@EnableWebSecurity
+// Injeção via construtor.
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+    // Campo final.
+    private final JwtAuthenticationFilter jwtFilter;
+
+    // Configura a segurança.
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        return http
+                // Ativa CORS.
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                // Desabilita CSRF.
+                .csrf(AbstractHttpConfigurer::disable)
+                // Desabilita a tela de login padrão (não usamos em API REST).
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                // Sem sessão (Stateless).
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Regras de rotas.
+                .authorizeHttpRequests(auth -> auth
+                        // Libera as rotas do Swagger e do Auth.
+                        .requestMatchers(
+                                "/auth/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**",
+                                "/webjars/**"
+                        ).permitAll()
+                        // Libera ranking público.
+                        .requestMatchers(HttpMethod.GET, "/partidas/ranking").permitAll()
+                        // O resto exige login.
+                        .anyRequest().authenticated()
+                )
+                // Adiciona o filtro JWT.
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
+
+    // Configura o CORS.
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        // Libera as portas do frontend.
+        config.setAllowedOrigins(Arrays.asList("http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:3000"));
+        // Libera os métodos.
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
+        // Libera os cabeçalhos.
+        config.setAllowedHeaders(Arrays.asList("*"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
+    // Define BCrypt.
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    // Gerenciador de autenticação.
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+}
