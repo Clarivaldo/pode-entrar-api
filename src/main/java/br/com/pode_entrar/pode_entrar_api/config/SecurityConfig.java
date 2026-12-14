@@ -2,35 +2,28 @@
 package br.com.pode_entrar.pode_entrar_api.config;
 
 // Importa o filtro JWT.
-import br.com.pode_entrar.pode_entrar_api.security.JwtAuthenticationFilter;
-// Importa Lombok.
-import lombok.RequiredArgsConstructor;
-// Importa configurações do Spring.
+import java.util.Arrays;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-// Importa HTTP.
 import org.springframework.http.HttpMethod;
-// Importa autenticação.
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-// Habilita @PreAuthorize nos controllers (ESSENCIAL para o RBAC funcionar)
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-// Importa BCrypt.
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-// Importa filtros e configurações adicionais.
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-// Importa CORS.
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-// Importa Arrays.
-import java.util.Arrays;
+
+import br.com.pode_entrar.pode_entrar_api.security.JwtAuthenticationFilter;
+import lombok.RequiredArgsConstructor;
 
 // Diz que é configuração.
 @Configuration
@@ -68,6 +61,17 @@ public class SecurityConfig {
                                 "/webjars/**"
                         ).permitAll()
 
+                        // Frontend estático (jogo servido pelo Spring Boot): público.
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/assets/**",
+                                "/favicon.ico"
+                        ).permitAll()
+
                         // Rotas públicas de autenticação.
                         .requestMatchers(
                                 "/auth/registrar",
@@ -96,10 +100,15 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // Libera as portas do frontend.
-        config.setAllowedOrigins(Arrays.asList("http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:3000"));
-        // Libera os métodos.
-        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
+        // Libera as portas do frontend (5500/3000 para Live Server, 8080 para quando o próprio Spring Boot serve o HTML).
+        config.setAllowedOrigins(Arrays.asList(
+                "http://localhost:5500",
+                "http://127.0.0.1:5500",
+                "http://localhost:3000",
+                "http://localhost:8080"
+        ));
+        // Libera os métodos (OPTIONS para pré-flight de CORS).
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         // Libera os cabeçalhos.
         config.setAllowedHeaders(Arrays.asList("*"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

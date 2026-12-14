@@ -47,5 +47,4 @@ data_hora datetime(6) not null, -- quando jogou
 constraint fk_partida_usuario foreign key (usuario_id) references usuarios(id) on delete cascade -- liga as partidas ao usuario. se o usuario for deletado as partidas tambem sao
 
 
-)
-
+);

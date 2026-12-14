@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pode Entrar? — Laboratório da Membrana</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#58cc02; --green-dark:#46a302; --green-light:#d7ffb8; --green-pale:#eaffd4;
+  --blue:#1cb0f6; --blue-dark:#1899d6; --blue-light:#ddf4ff;
+  --red:#ff4b4b; --red-dark:#d33131; --red-light:#ffdfe0;
+  --yellow:#ffc800; --yellow-dark:#e6a800;
+  --purple:#ce82ff; --orange:#ff9600;
+  --text:#173d32; --text-soft:#3d6152; --text-mute:#5c7c6b;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:'Nunito',-apple-system,'Segoe UI',Roboto,sans-serif;
+  color:var(--text);
+  background: radial-gradient(circle at 50% -10%, #dfeedd 0, #b8d0b8 32%, #6f9b7c 75%, #315d4b 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ===== helper: hidden ===== */
+.hidden{ display:none !important; }
+
+/* ============ Decoração biológica do FUNDO ============ */
+.bioDecor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.leaf{position:absolute;width:95px;height:42px;background:linear-gradient(135deg,#8ebf8e,#477a5c);border-radius:100% 0 100% 0;opacity:.42;transform:rotate(-25deg);}
+.leaf::after{content:"";position:absolute;width:72px;height:3px;background:#d8e7c9;left:12px;top:20px;transform:rotate(-2deg);opacity:.7;}
+.cellShape{position:absolute;border:4px solid rgba(255,250,240,.38);background:rgba(247,222,233,.18);box-shadow:inset 0 0 28px rgba(255,255,255,.12),0 12px 40px rgba(26,67,51,.14);}
+.cellShape.a{width:150px;height:105px;border-radius:45% 55% 60% 40%;left:3%;top:24%;transform:rotate(-18deg)}
+.cellShape.b{width:120px;height:150px;border-radius:60% 40% 48% 52%;right:3%;top:10%;transform:rotate(18deg)}
+.cellShape.c{width:180px;height:120px;border-radius:55% 45% 35% 65%;right:6%;bottom:9%;transform:rotate(-12deg)}
+.cellShape.d{width:110px;height:110px;border-radius:50%;left:8%;bottom:8%}
+
+/* PERSONAGEM CÉLULA — mantido */
+.duo-cell{--size:180px;width:var(--size);height:calc(var(--size)*0.95);position:relative;flex-shrink:0;animation:duoBob 4s ease-in-out infinite;}
+.duo-cell.lg{--size:240px}.duo-cell.md{--size:150px}.duo-cell.sm{--size:110px}
+@keyframes duoBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-1.2deg)}}
+.duo-body{position:absolute;inset:8% 0 0 0;border-radius:48% 44% 52% 46% / 46% 52% 48% 54%;
+  background:
+    radial-gradient(ellipse 42% 32% at 30% 20%, rgba(255,255,255,.7), transparent 65%),
+    radial-gradient(ellipse 30% 22% at 78% 82%, rgba(120,200,90,.4), transparent 65%),
+    radial-gradient(circle at 45% 45%, #dcf3ba 0%, #b5e088 28%, #7fc255 60%, #4d8f37 100%);
+  border:2.5px solid rgba(255,255,255,.9);
+  box-shadow:
+    0 0 0 1.5px rgba(70,130,55,.4),
+    inset 0 0 0 3px rgba(120,180,90,.4),
+    inset 0 0 0 5px rgba(255,255,255,.45),
+    inset -16px -20px 34px rgba(50,90,40,.3),
+    inset 14px 16px 28px rgba(255,255,255,.4),
+    0 18px 32px rgba(20,60,30,.35);
+  overflow:hidden;}
+.duo-body::before{content:'';position:absolute;top:8%;left:16%;width:32%;height:20%;background:radial-gradient(ellipse at center, rgba(255,255,255,.85), rgba(255,255,255,0) 70%);border-radius:50%;filter:blur(3px);pointer-events:none;}
+.duo-body::after{content:'';position:absolute;inset:4px;border-radius:inherit;border:1px dashed rgba(80,140,60,.4);pointer-events:none;opacity:.55;}
+.duo-cilia{position:absolute;top:0;left:0;right:0;height:18%;pointer-events:none;z-index:2;}
+.duo-cilia span{position:absolute;width:2px;background:linear-gradient(180deg, rgba(180,230,150,.95), rgba(120,180,90,.7));border-radius:2px;transform-origin:bottom center;bottom:0;box-shadow:0 0 3px rgba(88,204,2,.4);animation:ciliumWiggle 3s ease-in-out infinite;}
+.duo-cilia span:nth-child(1){left:24%;height:58%;transform:rotate(-18deg);animation-delay:0s;opacity:.7}
+.duo-cilia span:nth-child(2){left:39%;height:78%;transform:rotate(-7deg);animation-delay:.2s}
+.duo-cilia span:nth-child(3){left:54%;height:92%;transform:rotate(3deg);animation-delay:.4s}
+.duo-cilia span:nth-child(4){left:69%;height:72%;transform:rotate(13deg);animation-delay:.6s}
+.duo-cilia span:nth-child(5){left:82%;height:52%;transform:rotate(22deg);animation-delay:.8s;opacity:.6}
+@keyframes ciliumWiggle{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(calc(var(--r,0deg) + 4deg)) translateY(-1.5px)}}
+.duo-nucleus{position:absolute;width:34%;aspect-ratio:1/1;left:10%;top:32%;border-radius:50%;
+  background: radial-gradient(circle at 32% 28%, #d0f0aa 0%, #8ec866 35%, #5e9c3e 70%, #386a24 100%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 0 4px rgba(90,140,60,.4),inset -6px -8px 14px rgba(20,50,15,.4),inset 4px 6px 10px rgba(255,255,255,.35),0 4px 10px rgba(20,50,15,.3);z-index:1;}
+.duo-nucleus::after{content:'';position:absolute;width:42%;aspect-ratio:1/1;top:28%;left:32%;border-radius:50%;background:radial-gradient(circle at 35% 35%, #6a9c44 0%, #2c5418 100%);box-shadow:inset -2px -3px 5px rgba(0,0,0,.45),inset 1px 2px 3px rgba(255,255,255,.15);}
+.duo-nucleus::before{content:'';position:absolute;inset:-3px;border-radius:50%;background-image:radial-gradient(circle, rgba(90,140,60,.85) 1.6px, transparent 2px);background-size:9px 9px;-webkit-mask-image:radial-gradient(circle, transparent 62%, black 68%, black 76%, transparent 82%);mask-image:radial-gradient(circle, transparent 62%, black 68%, black 76%, transparent 82%);opacity:.8;}
+.duo-mito{position:absolute;width:22%;height:11%;border-radius:50%;background:radial-gradient(ellipse at 30% 25%, #ffd884 0%, #f7a83a 35%, #e07a18 70%, #b8560a 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 0 0 3px rgba(200,130,30,.35),inset 0 -3px 6px rgba(120,50,0,.35),inset 0 2px 4px rgba(255,255,255,.5),0 3px 8px rgba(100,40,0,.3);z-index:1;}
+.duo-mito::before{content:'';position:absolute;inset:3px 6px;border-radius:50%;background:repeating-linear-gradient(90deg, transparent 0 4px, rgba(140,70,10,.45) 4px 5px, transparent 5px 8px);}
+.duo-mito::after{content:'';position:absolute;top:12%;left:18%;width:28%;height:28%;background:radial-gradient(ellipse, rgba(255,255,255,.9), transparent 75%);border-radius:50%;filter:blur(1px);}
+.duo-mito.m1{right:10%;top:22%;transform:rotate(-22deg)}
+.duo-mito.m2{right:6%;bottom:24%;transform:rotate(32deg);width:18%;height:9%}
+.duo-vac{position:absolute;width:20%;aspect-ratio:1/1;right:26%;top:46%;border-radius:50% 48% 52% 50%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.9), rgba(210,240,190,.5) 45%, rgba(150,200,120,.5) 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.75),inset -4px -5px 10px rgba(80,140,60,.25),inset 3px 4px 8px rgba(255,255,255,.6);z-index:1;}
+.duo-vac::after{content:'';position:absolute;top:18%;left:22%;width:30%;height:22%;background:radial-gradient(ellipse, rgba(255,255,255,.95), transparent 75%);border-radius:50%;filter:blur(1px);}
+.duo-ribo{position:absolute;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #7a9c4e 0%, #3c5a1e 100%);box-shadow:0 0 0 1px rgba(255,255,255,.5);opacity:.9;z-index:1;}
+.duo-ribo.r1{left:22%;top:72%}.duo-ribo.r2{left:50%;top:80%}.duo-ribo.r3{right:30%;top:70%}.duo-ribo.r4{left:58%;top:20%}.duo-ribo.r5{right:38%;top:14%}
+.duo-eye{position:absolute;width:8%;aspect-ratio:1/1.15;background:radial-gradient(circle at 35% 30%, #3a5c34 0%, #16291c 100%);border-radius:50%;top:42%;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 1px 3px rgba(0,0,0,.2);animation:eyeBlink 5s ease-in-out infinite;z-index:3;}
+.duo-eye::after{content:'';position:absolute;width:42%;height:42%;background:radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,.75));border-radius:50%;top:12%;left:18%;}
+.duo-eye.left{left:33%}.duo-eye.right{left:59%}
+@keyframes eyeBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.15)}}
+.duo-smile{position:absolute;width:13%;height:4.5%;border:2.5px solid #1e3a24;border-top:none;border-radius:0 0 60px 60px;top:58%;left:43.5%;opacity:.9;z-index:3;}
+.duo-cell.sad .duo-eye{top:41%;height:3.5%;border-radius:4px;animation:none}
+.duo-cell.sad .duo-smile{border:2.5px solid #1e3a24;border-bottom:none;border-radius:60px 60px 0 0;top:62%;height:2.5%;width:11%;left:44.5%}
+.duo-cell.happy .duo-smile{width:15%;left:42.5%;height:6%;border-width:3px}
+.duo-cell.happy .duo-eye{height:55%;aspect-ratio:1/0.85;top:43%}
+.duo-cell.thinking .duo-eye.left{transform:rotate(-12deg) translateY(-1px)}
+
+/* BALÃO DE FALA — mantido */
+.duo-scene{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.duo-scene.right{flex-direction:row-reverse}
+.duo-bubble{position:relative;background:#fff;border:3px solid #e5e5e5;border-radius:18px;padding:16px 20px;font-size:15px;font-weight:700;color:var(--text);line-height:1.55;flex:1;box-shadow:0 6px 20px rgba(20,60,40,.14);animation:bubbleIn .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.9) translateX(-10px)}to{opacity:1;transform:scale(1) translateX(0)}}
+.duo-bubble::before{content:'';position:absolute;left:-12px;top:26px;width:18px;height:18px;background:#fff;border-left:3px solid #e5e5e5;border-bottom:3px solid #e5e5e5;transform:rotate(45deg);border-radius:0 0 0 4px;}
+.duo-scene.right .duo-bubble::before{left:auto;right:-12px;border-left:none;border-bottom:none;border-right:3px solid #e5e5e5;border-top:3px solid #e5e5e5;transform:rotate(45deg);border-radius:4px 0 0 0;}
+.duo-bubble .name{color:var(--green);font-weight:900;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;display:block;}
+.duo-bubble.good{background:var(--green-light);border-color:var(--green);color:#2d6a00;}
+.duo-bubble.good::before{background:var(--green-light);border-color:var(--green)}
+.duo-bubble.bad{background:var(--red-light);border-color:var(--red);color:#a32626;}
+.duo-bubble.bad::before{background:var(--red-light);border-color:var(--red)}
+
+@media (max-width:600px){
+  .duo-cell.md{--size:100px}.duo-cell.sm{--size:80px}
+  .duo-scene{gap:10px}.duo-bubble{padding:12px 14px;font-size:13.5px}
+  .duo-bubble::before{width:14px;height:14px;left:-9px}
+}
+
+/* TELA DE BOAS-VINDAS — mantido */
+.welcome-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%, #d4ebd0 0%, #a8cfa8 30%, #6f9b7c 70%, #315d4b 100%);overflow:hidden;animation:welcomeFade .6s ease;}
+@keyframes welcomeFade{from{opacity:0}to{opacity:1}}
+.welcome-screen.closing{animation:welcomeOut .5s ease forwards}
+@keyframes welcomeOut{to{opacity:0;transform:scale(1.06)}}
+.welcome-screen::before{content:'';position:absolute;width:420px;height:340px;border-radius:50% 42% 55% 48%;background:radial-gradient(circle at 35% 35%, rgba(255,255,255,.18), transparent 65%);border:3px dashed rgba(255,255,255,.28);top:-120px;left:-100px;pointer-events:none;animation:floatCell 9s ease-in-out infinite;}
+.welcome-screen::after{content:'';position:absolute;width:340px;height:280px;border-radius:52% 48% 58% 42%;background:radial-gradient(circle at 40% 40%, rgba(215,255,184,.18), transparent 65%);border:3px dashed rgba(255,255,255,.24);bottom:-100px;right:-80px;pointer-events:none;animation:floatCell 11s ease-in-out infinite reverse;}
+@keyframes floatCell{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-18px) rotate(6deg)}}
+.welcome-decor{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.welcome-decor .mini-leaf{position:absolute;width:70px;height:32px;background:linear-gradient(135deg,#a8d4a8,#5c9c74);border-radius:100% 0 100% 0;opacity:.55;}
+.welcome-decor .mini-leaf::after{content:'';position:absolute;width:52px;height:2.5px;background:#e0f0d0;left:9px;top:15px;opacity:.75;}
+.welcome-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;animation:contentUp .7s cubic-bezier(.34,1.56,.64,1) .15s both;}
+@keyframes contentUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.welcome-title{font-size:46px;font-weight:900;color:white;letter-spacing:-1.5px;line-height:1.05;text-shadow:0 4px 0 rgba(20,60,40,.35),0 8px 24px rgba(0,0,0,.35);text-align:center;}
+.welcome-title .highlight{display:block;font-size:56px;color:var(--green-light);text-shadow:0 4px 0 #2d6a00,0 10px 28px rgba(0,0,0,.4);margin-top:6px;}
+.btn-start{padding:17px 40px;border-radius:16px;font-size:16px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:white;background:linear-gradient(180deg, #7ad92b, #58cc02 55%, #4cb000);border:2px solid rgba(255,255,255,.4);border-bottom:6px solid #3d8a02;box-shadow:0 10px 28px rgba(88,204,2,.5),0 0 0 6px rgba(255,255,255,.14);transition:all .12s ease;text-shadow:0 2px 3px rgba(0,0,0,.2);}
+.btn-start:hover{transform:translateY(-2px);border-bottom-width:8px;box-shadow:0 14px 32px rgba(88,204,2,.6),0 0 0 6px rgba(255,255,255,.18);}
+.btn-start:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 4px 14px rgba(88,204,2,.5);}
+.btn-start .arrow{display:inline-block;margin-left:8px;transition:transform .2s;}
+.btn-start:hover .arrow{transform:translateX(4px)}
+@media (max-width:640px){.welcome-title{font-size:32px}.welcome-title .highlight{font-size:40px}}
+
+/* ============================================================
+   NOVO: TELA DE AUTENTICAÇÃO
+   ============================================================ */
+.auth-screen{
+  position: fixed; inset: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; overflow-y: auto;
+  background: radial-gradient(circle at 50% 0%, #d4ebd0 0%, #a8cfa8 30%, #6f9b7c 70%, #315d4b 100%);
+}
+.auth-card{
+  background: #fff; border-radius: 24px; padding: 32px;
+  box-shadow: 0 20px 60px rgba(20,50,40,.35);
+  border: 2px solid rgba(255,255,255,.6);
+  max-width: 440px; width: 100%;
+  animation: contentUp .5s cubic-bezier(.34,1.56,.64,1);
+}
+.auth-logo{
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, #8fd66a, #58cc02);
+  display: grid; place-items: center; font-size: 40px;
+  margin: 0 auto 14px;
+  box-shadow: 0 8px 20px rgba(88,204,2,.4);
+  border: 3px solid rgba(255,255,255,.5);
+}
+.auth-title{font-size: 26px; font-weight: 900; text-align: center; color: var(--text); margin-bottom: 4px;}
+.auth-subtitle{text-align: center; color: var(--text-soft); font-size: 14px; font-weight: 700; margin-bottom: 22px;}
+.auth-tabs{display: flex; gap: 4px; background: #eef5ea; border-radius: 12px; padding: 4px; margin-bottom: 20px;}
+.auth-tab{
+  flex: 1; padding: 10px; border-radius: 10px;
+  font-weight: 900; font-size: 13px;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--text-soft); transition: all .15s;
+}
+.auth-tab.active{background: #fff; color: var(--text); box-shadow: 0 2px 8px rgba(20,60,40,.1);}
+.auth-form{display: flex; flex-direction: column; gap: 4px;}
+.auth-form label{
+  font-size: 11px; font-weight: 900; text-transform: uppercase;
+  color: var(--text-soft); letter-spacing: .6px; margin-top: 10px;
+}
+.auth-form input{
+  padding: 12px 14px; border-radius: 12px;
+  border: 2px solid rgba(122,180,130,.35);
+  font-size: 15px; font-family: inherit;
+  color: var(--text); background: #fff;
+  transition: border-color .15s;
+}
+.auth-form input:focus{outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(88,204,2,.15);}
+.auth-form input.uppercase{text-transform: uppercase; letter-spacing: 3px; font-weight: 900; font-size: 18px; text-align: center;}
+.auth-form .btn{margin-top: 14px;}
+.auth-hint{
+  font-size: 12px; color: var(--text-mute); font-weight: 700;
+  background: #f4faf0; border-radius: 10px; padding: 10px 12px;
+  border: 1px dashed rgba(122,180,130,.5); margin-top: 8px;
+  line-height: 1.5;
+}
+.auth-error{
+  margin-top: 12px; color: var(--red-dark); font-size: 13px;
+  font-weight: 800; min-height: 18px; text-align: center;
+}
+.auth-success{
+  margin-top: 12px; color: #2d6a00; font-size: 13px;
+  font-weight: 800; background: var(--green-light);
+  padding: 10px 12px; border-radius: 10px;
+  border: 2px solid var(--green); text-align: center;
+}
+.auth-success:empty{display: none;}
+.auth-actions{display: flex; gap: 8px; margin-top: 12px;}
+
+/* ============================================================
+   NOVO: TELA DE RANKING
+   ============================================================ */
+.ranking-screen{
+  position: fixed; inset: 0; z-index: 950;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 24px; overflow-y: auto;
+  background: radial-gradient(circle at 50% 0%, #d4ebd0 0%, #a8cfa8 30%, #6f9b7c 70%, #315d4b 100%);
+}
+.ranking-card{
+  background: #fff; border-radius: 24px; padding: 28px;
+  box-shadow: 0 20px 60px rgba(20,50,40,.35);
+  border: 2px solid rgba(255,255,255,.6);
+  max-width: 680px; width: 100%; margin-top: 20px;
+  animation: contentUp .4s cubic-bezier(.34,1.56,.64,1);
+}
+.ranking-header{display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;}
+.ranking-header h2{font-size: 26px; font-weight: 900; color: var(--text); display: flex; align-items: center; gap: 10px;}
+.ranking-list{display: flex; flex-direction: column; gap: 8px; margin-top: 8px;}
+.ranking-item{
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, #f4faf0, #e8f3e0);
+  border: 2px solid rgba(122,180,130,.3);
+}
+.ranking-item.ranking-top{
+  background: linear-gradient(135deg, #d7ffb8, #b8e88c);
+  border-color: var(--green);
+}
+.ranking-item.me{box-shadow: 0 0 0 3px rgba(88,204,2,.4);}
+.ranking-pos{font-size: 20px; font-weight: 900; color: var(--text); min-width: 44px; text-align: center;}
+.ranking-info{flex: 1; min-width: 0;}
+.ranking-name{font-weight: 800; font-size: 15px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.ranking-meta{font-size: 12px; color: var(--text-mute); font-weight: 700; margin-top: 2px;}
+.ranking-score{font-size: 17px; font-weight: 900; color: var(--green-dark); white-space: nowrap;}
+.ranking-loading, .ranking-empty{
+  text-align: center; padding: 36px 20px; color: var(--text-soft);
+  font-weight: 800; font-size: 14px;
+}
+
+/* ============================================================
+   NOVO: AÇÕES NO TOPBAR
+   ============================================================ */
+.topbar-actions{display: flex; gap: 6px; align-items: center; flex-wrap: wrap;}
+.topbar-btn{
+  padding: 8px 12px !important;
+  font-size: 15px !important;
+  min-width: 42px;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+.user-pill{
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 14px;
+  background: rgba(255,255,255,.2);
+  border: 1px solid rgba(255,255,255,.35);
+  font-size: 12px; font-weight: 800; color: #fff;
+  max-width: 180px;
+}
+.user-pill .email{
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 120px;
+}
+.user-role{
+  font-size: 9px; background: rgba(255,200,0,.7); color: #fff;
+  padding: 2px 6px; border-radius: 6px; font-weight: 900;
+  letter-spacing: .5px; text-transform: uppercase;
+}
+.user-role:empty{display: none;}
+
+/* ============================================================
+   JOGO — mantido integralmente
+   ============================================================ */
+.app{display:grid;grid-template-columns:100px 1fr;min-height:100vh;position:relative;z-index:1}
+.app.hidden{display:none}
+.sidebar{background:linear-gradient(180deg, rgba(60,120,80,.92), rgba(40,95,65,.94));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right:2px solid rgba(255,255,255,.18);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:0;height:100vh;overflow-y:auto;box-shadow:4px 0 20px rgba(0,0,0,.15);}
+.logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg, #8fd66a, #58cc02);display:grid;place-items:center;font-size:30px;margin-bottom:6px;box-shadow:0 6px 16px rgba(88,204,2,.5);border:2px solid rgba(255,255,255,.35);}
+.nav-btn{width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.20);display:grid;place-items:center;font-size:24px;transition:all .12s ease;position:relative;flex-shrink:0;color:white;}
+.nav-btn:hover:not(.locked){transform:translateY(-2px);background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.55);box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.nav-btn.active{background:linear-gradient(135deg, #d7ffb8, #a5e87d);border-color:#a5e87d;color:#173d32;box-shadow:0 0 0 3px rgba(215,255,184,.35),0 6px 16px rgba(88,204,2,.35)}
+.nav-btn.done{background:rgba(215,255,184,.28);border-color:#a5e87d;color:#d7ffb8}
+.nav-btn.locked{opacity:.42;cursor:not-allowed}
+.nav-btn .badge{position:absolute;bottom:-4px;right:-4px;background:var(--green);color:white;font-size:12px;font-weight:900;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.3);}
+.main{padding:0 26px 60px;max-width:920px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;position:sticky;top:10px;z-index:20;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg, rgba(80,150,105,.90), rgba(50,110,80,.92));backdrop-filter:blur(16px);border:2px solid rgba(255,255,255,.28);border-radius:18px;margin-bottom:20px;box-shadow:0 12px 34px rgba(20,50,40,.35), inset 0 1px 0 rgba(255,255,255,.15);}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat-pill{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:14px;font-weight:900;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);font-size:14px;color:white;backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+.stat-pill.xp{background:rgba(255,224,128,.22);border-color:rgba(255,224,128,.55);color:#fff5c8}
+.stat-pill.hearts{background:rgba(255,150,160,.22);border-color:rgba(255,180,190,.55);color:#ffe0e4}
+.stat-pill.streak{background:rgba(255,180,110,.22);border-color:rgba(255,200,140,.55);color:#ffe6c4}
+.stat-pill.level{background:rgba(200,160,255,.22);border-color:rgba(220,190,255,.55);color:#f0e2ff}
+.card{position:relative;background:repeating-linear-gradient(0deg, rgba(122,180,130,.05) 0 3px, transparent 3px 28px),linear-gradient(135deg, rgba(244,252,240,.96), rgba(220,240,215,.94));border:2px solid rgba(255,255,255,.55);border-radius:16px;padding:22px;margin-bottom:14px;box-shadow:0 4px 18px rgba(20,60,40,.12), inset 0 1px 0 rgba(255,255,255,.8);overflow:hidden;}
+.card::before{content:'';position:absolute;width:70px;height:70px;border-radius:50% 40% 55% 45%;background:radial-gradient(circle at 30% 30%, rgba(122,180,130,.22), rgba(122,180,130,.06));border:1.5px dashed rgba(122,180,130,.35);right:-20px;bottom:-20px;pointer-events:none;}
+.card h3{font-size:18px;font-weight:900;margin-bottom:8px;color:var(--text)}
+.card p{color:var(--text-soft);line-height:1.65;font-size:14.5px;font-weight:600}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card.clickable{cursor:pointer;transition:all .15s}
+.card.clickable:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 10px 26px rgba(88,204,2,.20), inset 0 1px 0 rgba(255,255,255,.8)}
+.card.clickable.active{border-color:var(--green);background:repeating-linear-gradient(0deg, rgba(122,180,130,.07) 0 3px, transparent 3px 28px),linear-gradient(135deg, var(--green-pale), var(--green-light));}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:14px;font-weight:900;font-size:14px;letter-spacing:.7px;text-transform:uppercase;transition:all .08s ease;border-bottom:4px solid rgba(0,0,0,.22);background:linear-gradient(135deg, #7ad92b, #4cb000);color:white;box-shadow:0 4px 12px rgba(88,204,2,.32);text-shadow:0 1px 2px rgba(0,0,0,.15);}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px);border-bottom-width:5px}
+.btn:active{transform:translateY(2px);border-bottom-width:1px}
+.btn.blue{background:linear-gradient(135deg, #3fc0f7, #1899d6);box-shadow:0 4px 12px rgba(28,176,246,.32)}
+.btn.red{background:linear-gradient(135deg, #ff6b6b, #d33131);box-shadow:0 4px 12px rgba(255,75,75,.32)}
+.btn.gray{background:linear-gradient(135deg, rgba(255,255,255,.92), rgba(230,242,225,.92));color:var(--text);border:1px solid rgba(122,180,130,.4);border-bottom:4px solid rgba(122,180,130,.5);box-shadow:0 4px 12px rgba(20,60,40,.12)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+.btn.lg{padding:17px 32px;font-size:16px}
+.choices{display:grid;gap:10px;margin-top:4px}
+.choice{background:linear-gradient(135deg, rgba(255,255,255,.94), rgba(230,245,225,.94));border:2px solid rgba(122,180,130,.40);border-bottom:4px solid rgba(122,180,130,.55);border-radius:14px;padding:15px 18px;text-align:left;font-weight:700;font-size:15px;transition:all .08s ease;color:var(--text);line-height:1.4;position:relative;}
+.choice:hover:not(:disabled){background:linear-gradient(135deg, #eaffd4, #d7ffb8);border-color:var(--green);transform:translateY(-1px)}
+.choice:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.choice.correct{background:linear-gradient(135deg, #d7ffb8, #b8e88c);border-color:var(--green-dark);color:#2d6a00;border-bottom-color:#2d6a00}
+.choice.wrong{background:linear-gradient(135deg, #ffdfe0, #ffc4c8);border-color:var(--red);color:#a32626;border-bottom-color:#a32626}
+.choice:disabled{cursor:default}
+.progress-bar{width:100%;height:14px;background:rgba(255,255,255,.5);border:1px solid rgba(122,180,130,.35);border-radius:10px;overflow:hidden;margin-top:10px;position:relative;}
+.progress-bar > i{display:block;height:100%;background:linear-gradient(90deg, #a5e87d, var(--green));border-radius:10px;transition:width .5s ease;position:relative;box-shadow:0 0 10px rgba(88,204,2,.4);}
+.progress-bar > i::after{content:'';position:absolute;top:3px;left:8px;right:8px;height:3px;background:rgba(255,255,255,.55);border-radius:3px;}
+.phase-head{margin-bottom:20px}
+.phase-head .kicker{font-size:12px;font-weight:900;color:#2d6a00;text-transform:uppercase;letter-spacing:1.5px;background:linear-gradient(135deg, rgba(215,255,184,.85), rgba(180,240,140,.85));padding:4px 12px;border-radius:20px;display:inline-block;border:1px solid rgba(88,204,2,.35);}
+.phase-head h1{font-size:28px;font-weight:900;margin:10px 0 6px;letter-spacing:-.5px;line-height:1.2;color:white;text-shadow:0 2px 6px rgba(20,50,40,.4)}
+.phase-head p{color:rgba(255,255,255,.92);font-size:15px;line-height:1.55;font-weight:700;text-shadow:0 1px 4px rgba(20,50,40,.35)}
+.stage-inner{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.gate-game{position:relative;background:radial-gradient(circle at 30% 20%, rgba(180,230,180,.35), transparent 50%),radial-gradient(circle at 70% 80%, rgba(140,200,160,.25), transparent 50%),linear-gradient(180deg, #eaf6e8 0%, #d4ead2 55%, #b8d9b6 100%);border:2px solid rgba(255,255,255,.6);border-radius:20px;height:560px;overflow:hidden;box-shadow:inset 0 0 40px rgba(20,60,40,.12);}
+.gate-game::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg, transparent 0 60px, rgba(122,180,130,.05) 60px 62px),repeating-linear-gradient(0deg, transparent 0 60px, rgba(122,180,130,.05) 60px 62px);pointer-events:none;}
+.gate-membrane{position:absolute;left:0;right:0;bottom:145px;height:80px;background:linear-gradient(180deg,#ffe082,#ffc800 45%,#ef6c00);border-top:6px solid #fff3c0;border-bottom:6px solid #b8500a;box-shadow:0 -8px 30px rgba(255,200,0,.5);z-index:2;}
+.gate-membrane::before{content:'';position:absolute;inset:8px 0;background:repeating-linear-gradient(90deg,#0a1929 0 10px,#1a2942 10px 20px);opacity:.88;}
+.mol{position:absolute;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;color:white;text-shadow:0 2px 3px rgba(0,0,0,.4);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 -6px 0 rgba(0,0,0,.18);border:3px solid rgba(255,255,255,.7);will-change:top, transform;z-index:1;}
+.mol.success{animation:pop .55s cubic-bezier(.4,1.4,.6,1) forwards}
+.mol.fail{animation:shake .55s ease forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.5);filter:brightness(1.5)}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%) rotate(0)}20%{transform:translate(-50%,-50%) rotate(-20deg) scale(1.1)}60%{transform:translate(-50%,-50%) rotate(20deg) scale(1.1)}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
+.gate-controls{position:absolute;left:0;right:0;bottom:0;height:145px;background:linear-gradient(180deg, rgba(244,252,240,.96), rgba(220,240,215,.98));border-top:2px solid rgba(122,180,130,.4);display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;z-index:5;backdrop-filter:blur(10px);}
+.protein-btn{flex:1;height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;border:2px solid rgba(122,180,130,.40);border-bottom:4px solid rgba(122,180,130,.55);background:linear-gradient(135deg, #fff, #f0f8ec);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.3px;padding:8px 6px;transition:all .1s;color:var(--text);}
+.protein-btn .ico{font-size:28px;line-height:1}
+.protein-btn .sub{font-size:10px;color:var(--text-mute);font-weight:800}
+.protein-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px rgba(20,60,40,.15)}
+.protein-btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.protein-btn[data-color="green"]{border-color:var(--green);color:var(--green-dark);background:linear-gradient(135deg, #f0ffe0, #d7ffb8)}
+.protein-btn[data-color="blue"]{border-color:var(--blue);color:var(--blue-dark);background:linear-gradient(135deg, #eaf9ff, #ddf4ff)}
+.protein-btn[data-color="purple"]{border-color:var(--purple);color:#9333ea;background:linear-gradient(135deg, #f8f0ff, #f0e0ff)}
+.protein-btn[data-color="orange"]{border-color:var(--orange);color:#c2410c;background:linear-gradient(135deg, #fff5e8, #ffe8cf)}
+.protein-btn[data-color="red"]{border-color:var(--red);color:var(--red-dark);background:linear-gradient(135deg, #fff0f1, #ffdfe0)}
+.protein-btn:disabled{opacity:.4;cursor:not-allowed}
+.buildGrid{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
+.membrane-area{position:relative;height:360px;border-radius:16px;background:radial-gradient(circle at 20% 30%, rgba(180,230,180,.25), transparent 50%),radial-gradient(circle at 80% 70%, rgba(140,200,160,.2), transparent 50%),linear-gradient(180deg, #eaf6e8, #c8e2c6);border:2px dashed rgba(122,180,130,.55);overflow:hidden;}
+.bilayer-deco{position:absolute;left:4%;right:4%;top:120px;height:100px;background:linear-gradient(180deg,#ffe082,#ffc800 45%,#ef6c00);border-top:6px solid #fff3c0;border-bottom:6px solid #b8500a;}
+.bilayer-deco::before{content:'';position:absolute;inset:8px 0;background:repeating-linear-gradient(90deg,#0a1929 0 10px,#1a2942 10px 20px);}
+.beads-deco{position:absolute;left:4%;right:4%;top:96px;height:148px;display:flex;justify-content:space-around;pointer-events:none}
+.beadcol{display:flex;flex-direction:column;justify-content:space-between}
+.bead{width:14px;height:14px;border-radius:50%;background:#57b7d7;box-shadow:0 0 8px rgba(87,183,215,.55)}
+.dropzone{position:absolute;left:5%;right:5%;border:2px dashed rgba(122,180,130,.6);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;padding:6px;color:var(--text-soft);font-size:11px;font-weight:800;letter-spacing:.5px;transition:all .15s;cursor:pointer;text-align:center;background:rgba(255,255,255,.4);}
+.dropzone:hover{border-color:var(--green);background:rgba(215,255,184,.5)}
+.dropzone .tag{padding:3px 8px;border-radius:8px;background:linear-gradient(135deg, #d7ffb8, #b8e88c);color:#2d6a00;font-weight:900;font-size:11.5px;border:1px solid var(--green-dark);}
+.piece{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg, #fff, #f0f8ec);border:2px solid rgba(122,180,130,.4);border-bottom:4px solid rgba(122,180,130,.55);border-radius:14px;padding:12px 14px;margin:6px 0;cursor:pointer;transition:all .12s;font-weight:800;font-size:14px;color:var(--text);}
+.piece:hover{background:linear-gradient(135deg, #eaffd4, #d7ffb8);transform:translateY(-1px)}
+.piece.selected{border-color:var(--green);background:linear-gradient(135deg, #eaffd4, #d7ffb8);box-shadow:0 0 0 3px rgba(88,204,2,.22)}
+.piece.placed{opacity:.35;cursor:default;pointer-events:none;text-decoration:line-through}
+.piece .sym{font-size:24px;line-height:1}
+.piece small{display:block;color:var(--text-soft);font-weight:700;font-size:12px;margin-top:2px;line-height:1.35}
+@media(max-width:720px){.buildGrid{grid-template-columns:1fr}}
+canvas{width:100%;border-radius:16px;border:2px solid rgba(122,180,130,.5);display:block;background:#0a1929;box-shadow:0 8px 24px rgba(20,60,40,.25)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg, rgba(60,120,80,.96), rgba(40,95,65,.96));color:white;padding:13px 24px;border-radius:14px;font-weight:900;font-size:14px;z-index:9999;box-shadow:0 12px 32px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.3);animation:slideUp .3s ease;backdrop-filter:blur(10px);max-width: 90vw; text-align:center;}
+@keyframes slideUp{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+.footer-hint{text-align:center;font-size:12px;color:rgba(255,255,255,.9);padding:16px 0;font-weight:800;text-shadow:0 1px 4px rgba(20,50,40,.5);}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;width:100%;flex-direction:row;justify-content:flex-start;padding:8px 10px;z-index:100;border-right:none;border-top:2px solid rgba(255,255,255,.25);overflow-x:auto;overflow-y:hidden;gap:8px;background:linear-gradient(135deg, rgba(60,120,80,.96), rgba(40,95,65,.97));}
+  .sidebar .logo{display:none}
+  .nav-btn{width:50px;height:50px;font-size:20px}
+  .nav-btn .badge{width:18px;height:18px;font-size:10px}
+  .main{padding:0 14px 110px}
+  .topbar{padding:12px;position:sticky;top:10px}
+  .stat-pill{font-size:12px;padding:5px 10px}
+  .phase-head h1{font-size:22px}
+  .gate-game{height:480px}
+  .gate-membrane{bottom:115px;height:62px}
+  .gate-controls{height:115px;padding:8px;gap:5px}
+  .protein-btn .ico{font-size:22px}
+  .protein-btn{font-size:10px;padding:6px 3px}
+  .protein-btn .sub{display:none}
+  .mol{width:60px;height:60px;font-size:13px}
+  .card{padding:16px}
+  .btn{padding:12px 18px;font-size:13px}
+  .user-pill .email{max-width: 80px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== TELA DE BOAS-VINDAS ===================== -->
+<div class="welcome-screen" id="welcomeScreen">
+  <div class="welcome-decor" aria-hidden="true">
+    <span class="mini-leaf" style="left:6%;top:14%;transform:rotate(25deg)"></span>
+    <span class="mini-leaf" style="left:9%;bottom:18%;transform:rotate(-40deg) scale(.85)"></span>
+    <span class="mini-leaf" style="right:5%;top:22%;transform:rotate(150deg)"></span>
+    <span class="mini-leaf" style="right:10%;bottom:14%;transform:rotate(-155deg) scale(.9)"></span>
+    <span class="mini-leaf" style="left:18%;top:60%;transform:rotate(80deg) scale(.75)"></span>
+    <span class="mini-leaf" style="right:20%;top:70%;transform:rotate(-110deg) scale(.7)"></span>
+  </div>
+
+  <div class="welcome-content">
+    <div class="duo-cell lg">
+      <div class="duo-cilia"><span style="--r:-18deg"></span><span style="--r:-7deg"></span><span style="--r:3deg"></span><span style="--r:13deg"></span><span style="--r:22deg"></span></div>
+      <div class="duo-body">
+        <div class="duo-mito m1"></div><div class="duo-mito m2"></div><div class="duo-vac"></div>
+        <div class="duo-ribo r1"></div><div class="duo-ribo r2"></div><div class="duo-ribo r3"></div><div class="duo-ribo r4"></div><div class="duo-ribo r5"></div>
+        <div class="duo-nucleus"></div><div class="duo-eye left"></div><div class="duo-eye right"></div><div class="duo-smile"></div>
+      </div>
+    </div>
+
+    <h1 class="welcome-title">Bem-vindo ao<span class="highlight">Pode Entrar?</span></h1>
+    <button class="btn-start" onclick="startGame()">Começar <span class="arrow">→</span></button>
+  </div>
+</div>
+
+<!-- ===================== NOVO: TELA DE AUTENTICAÇÃO ===================== -->
+<div class="auth-screen hidden" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">🧬</div>
+    <h2 class="auth-title">Pode Entrar?</h2>
+    <p class="auth-subtitle">Entre para começar o jogo</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Entrar</button>
+      <button class="auth-tab" data-tab="register">Criar conta</button>
+    </div>
+
+    <!-- Form Login -->
+    <form class="auth-form" id="loginForm" data-form="login">
+      <label>E-mail</label>
+      <input type="email" id="loginEmail" required autocomplete="email">
+      <label>Senha</label>
+      <input type="password" id="loginSenha" required autocomplete="current-password">
+      <label>Código 2FA (5 caracteres)</label>
+      <input type="text" id="loginCodigo" class="uppercase" maxlength="5" required placeholder="XXXXX" autocomplete="one-time-code">
+      <div class="auth-hint">💡 O código aparece no console do servidor (terminal onde a API roda). Ex: <code>>>> CÓDIGO 2FA GERADO...: A3B9K <<<</code></div>
+      <button type="button" class="btn gray" style="padding:8px 14px;font-size:11px" onclick="requestNewCode()">↻ Reenviar código</button>
+      <button type="submit" class="btn lg">Entrar</button>
+      <div class="auth-error" id="loginError"></div>
+    </form>
+
+    <!-- Form Register -->
+    <form class="auth-form hidden" id="registerForm" data-form="register">
+      <label>Nome</label>
+      <input type="text" id="registerNome" required autocomplete="name">
+      <label>E-mail</label>
+      <input type="email" id="registerEmail" required autocomplete="email">
+      <label>Senha</label>
+      <input type="password" id="registerSenha" required autocomplete="new-password">
+      <button type="submit" class="btn lg">Criar conta</button>
+      <div class="auth-error" id="registerError"></div>
+      <div class="auth-success" id="registerSuccess"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== NOVO: TELA DE RANKING ===================== -->
+<div class="ranking-screen hidden" id="rankingScreen">
+  <div class="ranking-card">
+    <div class="ranking-header">
+      <h2>🏆 Ranking Top 10</h2>
+      <button class="btn gray" style="padding:8px 16px;font-size:12px" onclick="closeRanking()">← Voltar</button>
+    </div>
+    <p style="color: var(--text-soft); font-size: 13px; font-weight: 700; margin-bottom: 8px;">
+      Ordenado por maior pontuação; empate resolvido pelo menor tempo.
+    </p>
+    <div class="ranking-list" id="rankingContent">
+      <div class="ranking-loading">Carregando...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== JOGO ===================== -->
+<div class="bioDecor" aria-hidden="true">
+  <span class="leaf" style="left:1%;top:8%;transform:rotate(25deg)"></span>
+  <span class="leaf" style="left:12%;top:72%;transform:rotate(-45deg) scale(.8)"></span>
+  <span class="leaf" style="right:2%;top:45%;transform:rotate(145deg) scale(.9)"></span>
+  <span class="leaf" style="right:12%;bottom:4%;transform:rotate(190deg) scale(.75)"></span>
+  <span class="cellShape a"></span><span class="cellShape b"></span>
+  <span class="cellShape c"></span><span class="cellShape d"></span>
+</div>
+
+<div class="app hidden" id="gameApp">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="stats">
+        <div class="stat-pill xp">⭐ <span id="score">0</span> XP</div>
+        <div class="stat-pill hearts">❤️ <span id="hearts">5</span></div>
+        <div class="stat-pill streak">🔥 <span id="streak">0</span></div>
+        <div class="stat-pill level">🏆 Nv <span id="level">1</span></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="user-pill" id="userPill" title="Usuário autenticado">
+          <span>👤</span>
+          <span class="email" id="userName">—</span>
+          <span class="user-role" id="userRole"></span>
+        </div>
+        <button class="btn gray topbar-btn" onclick="showRanking()" title="Ver ranking">🏆</button>
+        <button class="btn gray topbar-btn" onclick="submitScore()" title="Enviar pontuação">💾</button>
+        <button class="btn gray topbar-btn" onclick="logout()" title="Sair">🚪</button>
+      </div>
+    </div>
+    <div id="stage"></div>
+    <div class="footer-hint">Projeto didático — IFRN Campus João Câmara</div>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   PERSONAGEM CÉLULA — mantido
+   ========================================================================= */
+function cellCharacter({size='md', expression=''}={}){
+  return `
+    <div class="duo-cell ${size} ${expression}">
+      <div class="duo-cilia"><span style="--r:-18deg"></span><span style="--r:-7deg"></span><span style="--r:3deg"></span><span style="--r:13deg"></span><span style="--r:22deg"></span></div>
+      <div class="duo-body">
+        <div class="duo-mito m1"></div><div class="duo-mito m2"></div><div class="duo-vac"></div>
+        <div class="duo-ribo r1"></div><div class="duo-ribo r2"></div><div class="duo-ribo r3"></div><div class="duo-ribo r4"></div><div class="duo-ribo r5"></div>
+        <div class="duo-nucleus"></div><div class="duo-eye left"></div><div class="duo-eye right"></div><div class="duo-smile"></div>
+      </div>
+    </div>
+  `;
+}
+function duoBubble({text, name='Membrana', expression='md', type='', direction='left'}={}){
+  const cellSize = typeof expression === 'string' && ['md','sm','lg'].includes(expression) ? expression : 'md';
+  const expr = ['happy','sad','thinking'].includes(expression) ? expression : '';
+  return `
+    <div class="duo-scene ${direction === 'right' ? 'right' : ''}">
+      ${cellCharacter({size: cellSize, expression: expr})}
+      <div class="duo-bubble ${type}">
+        ${name ? `<span class="name">${name}</span>` : ''}
+        ${text}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   NOVO: INTEGRAÇÃO COM A API (auth + fetch + screens)
+   ========================================================================= */
+const API_URL = 'http://localhost:8080';
+const LS_TOKEN = 'pode_entrar_jwt';
+const LS_EMAIL = 'pode_entrar_email';
+const LS_PAPEL = 'pode_entrar_papel';
+
+const auth = {
+  token: localStorage.getItem(LS_TOKEN),
+  email: localStorage.getItem(LS_EMAIL),
+  papel: localStorage.getItem(LS_PAPEL),
+};
+
+function saveAuth(token, email, papel) {
+  auth.token = token; auth.email = email; auth.papel = papel;
+  localStorage.setItem(LS_TOKEN, token);
+  localStorage.setItem(LS_EMAIL, email);
+  localStorage.setItem(LS_PAPEL, papel);
+}
+function clearAuth() {
+  auth.token = null; auth.email = null; auth.papel = null;
+  localStorage.removeItem(LS_TOKEN);
+  localStorage.removeItem(LS_EMAIL);
+  localStorage.removeItem(LS_PAPEL);
+}
+function decodeJWT(token) {
+  try {
+    const p = token.split('.');
+    if (p.length !== 3) return {};
+    const b64 = p[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = decodeURIComponent(atob(b64).split('').map(c =>
+      '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return JSON.parse(json);
+  } catch (e) { return {}; }
+}
+function isAuthenticated() {
+  if (!auth.token) return false;
+  const payload = decodeJWT(auth.token);
+  if (payload.exp && payload.exp * 1000 < Date.now()) {
+    clearAuth();
+    return false;
+  }
+  return true;
+}
+
+async function apiFetch(path, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(auth.token ? { 'Authorization': 'Bearer ' + auth.token } : {}),
+    ...(options.headers || {}),
+  };
+  let response;
+  try {
+    response = await fetch(API_URL + path, { ...options, headers });
+  } catch (networkErr) {
+    throw new Error('Não foi possível conectar à API em ' + API_URL + '. Verifique se o servidor está rodando e se você abriu esta página pelo Live Server (porta 5500).');
+  }
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!response.ok) {
+    if (response.status === 401) {
+      clearAuth();
+      showScreen('auth');
+      throw new Error('Sessão expirada. Faça login novamente.');
+    }
+    const msg = (data && (data.mensagem || data.message)) ||
+                (typeof data === 'string' && data) ||
+                `Erro ${response.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+async function apiRegister(nome, email, senha) {
+  return apiFetch('/auth/registrar', {
+    method: 'POST',
+    body: JSON.stringify({ nome, email, senha }),
+  });
+}
+async function apiLogin(email, senha, codigo) {
+  const data = await apiFetch('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, senha, codigo }),
+  });
+  if (!data || !data.token) throw new Error('Resposta de login inválida');
+  const payload = decodeJWT(data.token);
+  saveAuth(data.token, email, payload.papel || 'JOGADOR');
+  return data.token;
+}
+async function apiSolicitarCodigo(email) {
+  return apiFetch('/auth/solicitar-codigo?email=' + encodeURIComponent(email), { method: 'POST' });
+}
+async function apiSalvarPartida(dto) {
+  return apiFetch('/partidas', { method: 'POST', body: JSON.stringify(dto) });
+}
+async function apiObterRanking() {
+  return apiFetch('/partidas/ranking');
+}
+
+/* Screens */
+function showScreen(name) {
+  const ids = { welcome: 'welcomeScreen', auth: 'authScreen', game: 'gameApp', ranking: 'rankingScreen' };
+  Object.values(ids).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  const target = document.getElementById(ids[name]);
+  if (target) target.classList.remove('hidden');
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.auth-form').forEach(f => f.classList.toggle('hidden', f.dataset.form !== tab));
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('registerError').textContent = '';
+  document.getElementById('registerSuccess').textContent = '';
+}
+
+document.querySelectorAll('.auth-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchAuthTab(tab.dataset.tab));
+});
+
+async function requestNewCode() {
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { toast('Digite o e-mail primeiro'); return; }
+  try {
+    await apiSolicitarCodigo(email);
+    toast('✅ Novo código gerado. Confira o console do servidor.');
+  } catch (err) {
+    toast('Erro: ' + err.message);
+  }
+}
+
+/* =========================================================================
+   ESTADO GLOBAL
+   ========================================================================= */
+const phases = [
+  {name:"Laboratório",   icon:"🔬", desc:"Explore as estruturas"},
+  {name:"Porteiro",      icon:"🚪", desc:"Deixe passar o correto"},
+  {name:"Transportes",   icon:"↔️", desc:"Identifique mecanismos"},
+  {name:"Monte",         icon:"🧩", desc:"Construa o mosaico"},
+  {name:"Defesa",        icon:"🛡️", desc:"Fagocitose"},
+  {name:"Missão",        icon:"🚨", desc:"Casos clínicos"},
+  {name:"Quiz Final",    icon:"🎓", desc:"Avaliação"}
+];
+
+const state = {
+  phase: 0, score: 0, hearts: 5, streak: 0,
+  level: 1, done: new Set(),
+  started: false, paused: false,
+  acertos: 0, erros: 0, startTime: null,
+  lastSubmittedScore: -1
+};
+
+function resetGameState() {
+  state.phase = 0; state.score = 0; state.hearts = 5;
+  state.streak = 0; state.level = 1;
+  state.done = new Set(); state.started = false; state.paused = false;
+  state.acertos = 0; state.erros = 0;
+  state.startTime = Date.now();
+  state.lastSubmittedScore = -1;
+}
+
+const $ = id => document.getElementById(id);
+
+function updateStats(){
+  $('score').textContent = state.score;
+  $('hearts').textContent = Math.max(0, state.hearts);
+  $('streak').textContent = state.streak;
+  $('level').textContent = state.level;
+}
+function addXP(n){ state.score += n; state.level = 1 + Math.floor(state.score / 300); updateStats(); }
+function correctAnswer(xp = 50){ state.acertos++; state.streak++; addXP(xp + Math.min(30, state.streak * 5)); updateStats(); }
+function wrongAnswer(){ state.erros++; state.hearts = Math.max(0, state.hearts - 1); state.streak = 0; updateStats(); }
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+function togglePause(){ toast(state.paused ? '▶ Retomando' : '⏸ Pausado'); state.paused = !state.paused; }
+
+function renderSidebar(){
+  const html = phases.map((p, i) => {
+    const unlocked = i === 0 || state.done.has(i - 1);
+    const done = state.done.has(i);
+    const active = state.phase === i;
+    const cls = ['nav-btn'];
+    if (active) cls.push('active');
+    if (done) cls.push('done');
+    if (!unlocked) cls.push('locked');
+    return `<button class="${cls.join(' ')}" title="${p.name}" ${unlocked ? `onclick="goPhase(${i})"` : 'disabled'}>
+      ${done && !active ? '✓' : p.icon}
+      ${done ? '<span class="badge">✓</span>' : ''}
+    </button>`;
+  }).join('');
+  $('sidebar').innerHTML = `<div class="logo">🧬</div>${html}`;
+}
+
+function goPhase(i){
+  const unlocked = i === 0 || state.done.has(i - 1);
+  if (!unlocked){ toast("🔒 Conclua a fase anterior primeiro!"); return; }
+  state.phase = i; state.started = false; state.paused = false;
+  renderSidebar(); renderStage();
+}
+function complete(i){ state.done.add(i); renderSidebar(); }
+
+function renderStage(){
+  updateStats();
+  if (!state.started){ introScreen(); return; }
+  switch(state.phase){
+    case 0: phase1(); break;
+    case 1: phase2(); break;
+    case 2: phase3(); break;
+    case 3: phase4(); break;
+    case 4: phase5(); break;
+    case 5: phase6(); break;
+    case 6: phase7(); break;
+  }
+}
+
+function introScreen(){
+  const p = phases[state.phase];
+  $('stage').innerHTML = `
+    <div class="stage-inner">
+      <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:26px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+        ${duoBubble({
+          name: 'Membrana',
+          text: `<strong style="font-size:17px;color:#173d32">${p.icon} Fase ${state.phase+1} · ${p.name}</strong><br><br>${p.desc}. Você ganhará XP por acertos e perderá ❤️ a cada erro. Acertos seguidos geram 🔥 combo!`,
+          expression: 'md'
+        })}
+        <div style="display:flex;justify-content:flex-end;margin-top:6px">
+          <button class="btn lg" onclick="startPhase()">▶ Começar fase ${state.phase + 1}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function startPhase(){ state.started = true; renderStage(); }
+
+/* =========================================================================
+   FASE 1 — LABORATÓRIO
+   ========================================================================= */
+function phase1(){
+  const cards = [
+    {icon:"🟡", name:"Fosfolipídio",   desc:"Forma a bicamada. Cabeça polar voltada para água, caudas apolares escondidas no interior."},
+    {icon:"🟢", name:"Proteína",       desc:"Canais, transportadores, receptores. Cada uma tem função específica no mosaico."},
+    {icon:"🟠", name:"Colesterol",     desc:"Regula a fluidez. Em temperaturas altas segura; em baixas, evita rigidez."},
+    {icon:"🟣", name:"Glicoproteína",  desc:"Proteína + carboidrato. Identidade da célula; reconhecimento e comunicação."}
+  ];
+
+  $('stage').innerHTML = `
+    <div class="stage-inner">
+      <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+        ${duoBubble({
+          name: 'Membrana',
+          text: `<strong>🔬 Fase 1 · Laboratório</strong><br>Toque em cada estrutura para descobrir sua função. Depois responda perguntas elaboradas.`,
+          expression: 'md'
+        })}
+        <div class="card-grid">
+          ${cards.map((c, i) => `
+            <div class="card clickable" id="c1-${i}" onclick="reveal1(${i})">
+              <div style="font-size:38px">${c.icon}</div>
+              <h3 style="margin-top:8px">${c.name}</h3>
+              <p>${c.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+        <div id="q1zone" style="margin-top:16px"></div>
+      </div>
+    </div>
+  `;
+
+  const revealed = new Set();
+  window.reveal1 = (i) => {
+    const el = document.getElementById(`c1-${i}`);
+    el.classList.toggle('active');
+    revealed.add(i);
+    if (revealed.size === 4) setTimeout(renderQuestions, 300);
+  };
+
+  const questions = [
+    {q:"Um estudante observa que, ao aquecer uma célula de 20°C para 40°C, a membrana se torna muito mais fluida e começa a perder seletividade. Qual componente tem papel DIRETO nessa regulação?",
+     a:["Fosfolipídios","Colesterol","Glicoproteínas","Ribossomos"],ok:1,
+     e:"O colesterol atua como regulador físico da fluidez: em temperaturas altas, ele restringe o movimento dos fosfolipídios, evitando fluidez excessiva."},
+    {q:"Em uma cultura de células, pesquisadores removem geneticamente as glicoproteínas da superfície. Que tipo de função celular será MAIS prejudicada?",
+     a:["Transporte de O₂ pela membrana","Reconhecimento e comunicação entre células","Formação da bicamada","Fluidez da membrana"],ok:1,
+     e:"Glicoproteínas formam parte do glicocálix. Sem elas, a célula perde parte da identidade química usada no reconhecimento."},
+    {q:"Uma proteína da membrana é descrita como 'integral transmembrana'. Isso significa que ela:",
+     a:["Está apenas na superfície interna","Atravessa toda a bicamada, exposta aos dois meios","Fica solta no citoplasma","Substitui o fosfolipídio"],ok:1,
+     e:"Proteínas integrais transmembrana atravessam a bicamada e ficam em contato com o meio extracelular E intracelular."}
+  ];
+
+  let step = 0;
+  function renderQuestions(){
+    if (step >= questions.length){
+      $('q1zone').innerHTML = `
+        ${duoBubble({name: 'Membrana', text: `<strong>🎉 Laboratório concluído!</strong><br>Você entendeu o papel de cada componente do mosaico fluido. Agora vamos colocar a membrana em ação!`, expression: 'happy'})}
+        <div style="display:flex;justify-content:flex-end"><button class="btn" onclick="finish1()">Ir para Fase 2 →</button></div>
+      `;
+      return;
+    }
+    const q = questions[step];
+    $('q1zone').innerHTML = `
+      <div class="card">
+        ${duoBubble({name: `Pergunta ${step+1}/${questions.length}`, text: q.q, expression: 'thinking'})}
+        <div class="choices" id="q1c">
+          ${q.a.map((t, i) => `<button class="choice" onclick="answer1(${i})">${String.fromCharCode(65+i)} · ${t}</button>`).join('')}
+        </div>
+        <div id="q1fb"></div>
+      </div>
+    `;
+    window.answer1 = (i) => {
+      const btns = document.querySelectorAll('#q1c .choice');
+      btns.forEach(b => b.disabled = true);
+      const ok = i === q.ok;
+      btns[i].classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) btns[q.ok].classList.add('correct');
+      if (ok) correctAnswer(70); else wrongAnswer();
+      $('q1fb').innerHTML = `
+        ${duoBubble({name: 'Membrana',
+          text: ok ? `<strong>✓ Correto!</strong><br>${q.e}` : `<strong>✕ Não é essa.</strong><br>A resposta correta é <b>${q.a[q.ok]}</b>. ${q.e}`,
+          expression: ok ? 'happy' : 'sad', type: ok ? 'good' : 'bad'})}
+        <div style="display:flex;justify-content:flex-end;margin-top:6px">
+          <button class="btn ${ok ? '' : 'blue'}" onclick="next1()">Continuar →</button>
+        </div>
+      `;
+    };
+    window.next1 = () => { step++; renderQuestions(); };
+  }
+  window.finish1 = () => { complete(0); goPhase(1); };
+}
+
+/* =========================================================================
+   FASE 2 — PORTEIRO (modificado: state.acertos++)
+   ========================================================================= */
+function phase2(){
+  $('stage').innerHTML = `
+    <div class="stage-inner">
+      <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+        ${duoBubble({name: 'Membrana', text: `<strong>🚪 Fase 2 · Porteiro da Célula</strong><br>Moléculas caem em direção à membrana. Clique no transportador certo antes que atravessem. Acertos seguidos = 🔥 combo com bônus!`, expression: 'md'})}
+        <div class="progress-bar"><i id="gprog" style="width:0%"></i></div>
+        <div style="display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap">
+          <div class="stat-pill hearts" style="color:#a32626;background:rgba(255,223,224,.85);border-color:#ffb0b6">❤️ <span id="g-lives">5</span></div>
+          <div class="stat-pill xp" style="color:#7a5a00;background:rgba(255,248,224,.9);border-color:#ffd76e">⭐ <span id="g-score">0</span></div>
+          <div class="stat-pill streak" style="color:#8a4a00;background:rgba(255,242,224,.9);border-color:#ffcb85">🔥 <span id="g-combo">0</span></div>
+          <div class="stat-pill" style="color:#2d6a00;background:rgba(215,255,184,.9);border-color:#a5e87d">🎯 <span id="g-round">0</span>/15</div>
+        </div>
+        <div class="gate-game" id="gate-game">
+          <div class="gate-membrane"></div>
+          <div class="gate-controls" id="gate-controls"></div>
+        </div>
+        <div id="gate-feedback" style="margin-top:14px"></div>
+      </div>
+    </div>
+  `;
+
+  const PROTEINS = [
+    {id:'simple',    name:'Bicamada',     sub:'O₂ / CO₂', icon:'🫧', color:'green'},
+    {id:'aquaporina',name:'Aquaporina',   sub:'H₂O',      icon:'💧', color:'blue'},
+    {id:'channel',   name:'Canal iônico', sub:'Na⁺ / K⁺', icon:'⚡', color:'purple'},
+    {id:'glut',      name:'GLUT',         sub:'Glicose',  icon:'🍬', color:'orange'},
+    {id:'block',     name:'Bloquear',     sub:'Toxina',   icon:'🚫', color:'red'}
+  ];
+  const SUBS = [
+    {id:'o2', label:'O₂', color:'#58cc02', route:'simple', why:'O₂ é pequeno e apolar — atravessa a bicamada por difusão simples, sem gastar energia.'},
+    {id:'co2', label:'CO₂', color:'#7bd76a', route:'simple', why:'CO₂ também é pequeno e apolar. Sai da célula por difusão simples, a favor do gradiente.'},
+    {id:'h2o', label:'H₂O', color:'#1cb0f6', route:'aquaporina', why:'A água atravessa por osmose e usa aquaporinas para ser muito mais rápida.'},
+    {id:'na', label:'Na⁺', color:'#ce82ff', route:'channel', why:'Íons são carregados. O interior hidrofóbico da bicamada bloqueia — precisam de canal iônico.'},
+    {id:'k',  label:'K⁺', color:'#b86bff', route:'channel', why:'Potássio é íon. Passa por canal específico, seguindo o gradiente eletroquímico.'},
+    {id:'glucose', label:'GLIC', color:'#ff9600', route:'glut', why:'Glicose é grande e polar. Usa o GLUT por difusão facilitada, sem ATP.'},
+    {id:'toxin', label:'☠', color:'#ff4b4b', route:'block', why:'Substância indesejada — a membrana precisa bloquear para proteger a célula.'}
+  ];
+
+  const G = { lives: 5, score: 0, round: 0, combo: 0, maxRound: 15, current: null, yPct: 0, speed: 22, running: true, raf: null, lastT: 0, answering: false };
+  const gameArea = $('gate-game'), controls = $('gate-controls'), fb = $('gate-feedback');
+
+  controls.innerHTML = PROTEINS.map(p => `
+    <button class="protein-btn" data-id="${p.id}" data-color="${p.color}">
+      <span class="ico">${p.icon}</span><span>${p.name}</span><span class="sub">${p.sub}</span>
+    </button>
+  `).join('');
+  controls.querySelectorAll('.protein-btn').forEach(btn => btn.addEventListener('click', () => answer(btn.dataset.id)));
+
+  function updateHud(){
+    $('g-lives').textContent = Math.max(0, G.lives);
+    $('g-score').textContent = G.score;
+    $('g-combo').textContent = G.combo;
+    $('g-round').textContent = G.round;
+    $('gprog').style.width = (G.round / G.maxRound * 100) + '%';
+  }
+
+  function spawn(){
+    if (!G.running) return;
+    const s = SUBS[Math.floor(Math.random() * SUBS.length)];
+    G.current = s; G.yPct = 0;
+    G.speed = 22 + Math.min(22, G.round * 1.4);
+    G.answering = false;
+    const el = document.createElement('div');
+    el.className = 'mol'; el.id = 'current-mol';
+    el.style.background = s.color;
+    el.style.left = (25 + Math.random() * 50) + '%';
+    el.textContent = s.label;
+    el.style.fontSize = s.label.length > 3 ? '12px' : '16px';
+    gameArea.appendChild(el);
+  }
+
+  function answer(proteinId){
+    if (!G.current || G.answering) return;
+    G.answering = true;
+    const el = document.getElementById('current-mol');
+    if (!el) return;
+    const ok = proteinId === G.current.route;
+    const sub = G.current;
+    if (ok){
+      el.classList.add('success');
+      G.combo++;
+      const bonus = Math.min(80, G.combo * 10);
+      G.score += 100 + bonus;
+      addXP(15 + Math.floor(G.combo * 2));
+      state.streak = G.combo;
+      state.acertos++;
+      updateStats();
+      fb.innerHTML = duoBubble({name: 'Membrana',
+        text: `<strong>✓ ${sub.label} liberado!${G.combo > 1 ? ` 🔥 Combo x${G.combo}` : ''}</strong><br>${sub.why}`,
+        expression: 'happy', type: 'good', direction: 'right'});
+    } else {
+      el.classList.add('fail');
+      G.lives--; G.combo = 0; wrongAnswer();
+      fb.innerHTML = duoBubble({name: 'Membrana',
+        text: `<strong>✕ Transportador errado para ${sub.label}</strong><br>${sub.why}`,
+        expression: 'sad', type: 'bad', direction: 'right'});
+    }
+    G.round++; updateHud();
+    setTimeout(() => {
+      el.remove(); G.current = null;
+      if (G.lives <= 0) end(false);
+      else if (G.round >= G.maxRound) end(true);
+      else spawn();
+    }, 550);
+  }
+
+  function tick(t){
+    if (!G.running) return;
+    const dt = Math.min(50, t - G.lastT) / 1000;
+    G.lastT = t;
+    if (G.current && !G.answering){
+      const el = document.getElementById('current-mol');
+      if (el){
+        G.yPct += G.speed * dt;
+        const usable = gameArea.clientHeight - 210;
+        const topPx = (G.yPct / 100) * usable;
+        el.style.top = topPx + 'px';
+        if (topPx >= usable){
+          G.answering = true;
+          el.classList.add('fail');
+          G.lives--; G.combo = 0; wrongAnswer();
+          const sub = G.current;
+          fb.innerHTML = duoBubble({name: 'Membrana',
+            text: `<strong>⏰ Muito lento!</strong><br>${sub.label} atravessou antes de você decidir. ${sub.why}`,
+            expression: 'sad', type: 'bad', direction: 'right'});
+          G.round++; updateHud();
+          const elRef = el; G.current = null;
+          setTimeout(() => {
+            elRef.remove();
+            if (G.lives <= 0) end(false);
+            else if (G.round >= G.maxRound) end(true);
+            else spawn();
+          }, 500);
+        }
+      }
+    }
+    G.raf = requestAnimationFrame(tick);
+  }
+
+  function end(won){
+    G.running = false;
+    if (G.raf) cancelAnimationFrame(G.raf);
+    document.querySelectorAll('.protein-btn').forEach(b => b.disabled = true);
+    if (won){
+      addXP(250); complete(1);
+      fb.innerHTML = duoBubble({name: 'Membrana',
+        text: `<strong>🏆 Porteiro profissional!</strong><br>Vidas restantes: ${G.lives} · Pontuação da fase: ${G.score}. Você dominou a permeabilidade seletiva!`,
+        expression: 'happy', type: 'good'}) +
+        `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn" onclick="goPhase(2)">Próxima fase →</button></div>`;
+    } else {
+      fb.innerHTML = duoBubble({name: 'Membrana',
+        text: `<strong>💔 A célula perdeu integridade</strong><br>Você deixou passar ou bloqueou errado. Cada substância tem um mecanismo próprio.`,
+        expression: 'sad', type: 'bad'}) +
+        `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn blue" onclick="phase2()">↻ Tentar de novo</button></div>`;
+    }
+  }
+
+  updateHud(); G.lastT = performance.now(); spawn();
+  G.raf = requestAnimationFrame(tick);
+}
+
+/* =========================================================================
+   FASE 3 — TRANSPORTES
+   ========================================================================= */
+function phase3(){
+  const cases = [
+    {q:"Um pesquisador mede a concentração de O₂ dentro e fora de uma célula muscular em repouso: 100 unidades fora, 20 dentro. Após 5 minutos, os valores são 60 e 60. Nenhuma proteína foi bloqueada e não houve gasto de ATP. Qual mecanismo explica esse equilíbrio?",
+     a:["Transporte ativo por bomba","Difusão simples a favor do gradiente","Osmose","Endocitose"],ok:1,
+     why:"O₂ é pequeno e apolar. Ao longo do tempo, ele atravessa a bicamada diretamente por difusão simples até as concentrações se igualarem (equilíbrio dinâmico)."},
+    {q:"Uma célula animal é colocada em uma solução com concentração de solutos MUITO MAIOR que a do seu citoplasma. Após alguns minutos, o que se observa?",
+     a:["A célula incha e pode estourar","A célula perde água e murcha (crenação)","A célula mantém o volume","A célula fagocita a solução"],ok:1,
+     why:"Meio hipertônico (muito soluto fora) → água sai da célula por osmose → a célula murcha. Esse fenômeno se chama crenação."},
+    {q:"Uma célula usa 30% do seu ATP para manter a concentração interna de K⁺ alta e de Na⁺ baixa, contrariando os gradientes naturais. Qual mecanismo faz isso?",
+     a:["Difusão facilitada","Osmose","Transporte ativo (bomba de Na⁺/K⁺)","Fagocitose"],ok:2,
+     why:"Manter concentrações contrárias ao gradiente custa energia. A bomba de Na⁺/K⁺ gasta ATP para jogar 3 Na⁺ para fora e 2 K⁺ para dentro."},
+    {q:"Em uma célula intestinal, a glicose entra do lúmen (alta concentração) para o citoplasma (baixa concentração) através da proteína GLUT, sem gasto de ATP. Qual é o mecanismo?",
+     a:["Difusão simples","Difusão facilitada","Transporte ativo","Osmose"],ok:1,
+     why:"GLUT é uma proteína transportadora que permite a glicose atravessar seguindo o gradiente. Não gasta energia, mas precisa da proteína."},
+    {q:"Um macrófago encontra uma bactéria. Ele emite projeções da membrana, envolve a bactéria e a digere com enzimas lisossomais. Duas características essenciais desse processo são:",
+     a:["Difusão simples e sem gasto de energia","Reconhecimento específico e gasto de energia (endocitose)","Osmose e transporte passivo","Canal iônico e difusão facilitada"],ok:1,
+     why:"Fagocitose é uma endocitose especializada: exige reconhecimento e consumo de energia (formação do vacúolo)."}
+  ];
+  let idx = 0;
+  const stage = $('stage');
+  function render(){
+    if (idx >= cases.length){
+      addXP(200); complete(2);
+      stage.innerHTML = `
+        <div class="stage-inner"><div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:26px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+          ${duoBubble({name: 'Membrana', text: `<strong>🎓 Módulo de transportes concluído!</strong><br>Você interpretou situações reais e diferenciou difusão simples, osmose, difusão facilitada, transporte ativo e fagocitose.`, expression: 'happy', type: 'good'})}
+          <div style="display:flex;justify-content:flex-end"><button class="btn" onclick="goPhase(3)">Próxima fase →</button></div>
+        </div></div>
+      `;
+      return;
+    }
+    const c = cases[idx];
+    stage.innerHTML = `
+      <div class="stage-inner">
+        <div class="phase-head">
+          <div class="kicker">Fase 3 · Transportes (${idx+1}/${cases.length})</div>
+          <h1>↔️ Analise a situação</h1>
+          <p>Observe o gradiente, as substâncias envolvidas, o uso de ATP e a presença de proteínas.</p>
+          <div class="progress-bar"><i style="width:${(idx / cases.length) * 100}%"></i></div>
+        </div>
+        <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+          ${duoBubble({name: `Caso ${idx+1}/${cases.length}`, text: c.q, expression: 'thinking'})}
+          <div class="choices" id="p3c">
+            ${c.a.map((t, i) => `<button class="choice" onclick="answer3(${i})">${String.fromCharCode(65+i)} · ${t}</button>`).join('')}
+          </div>
+          <div id="p3fb"></div>
+        </div>
+      </div>
+    `;
+    window.answer3 = (i) => {
+      const btns = document.querySelectorAll('#p3c .choice');
+      btns.forEach(b => b.disabled = true);
+      const ok = i === c.ok;
+      btns[i].classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) btns[c.ok].classList.add('correct');
+      if (ok) correctAnswer(80); else wrongAnswer();
+      $('p3fb').innerHTML = duoBubble({name: 'Membrana',
+        text: ok ? `<strong>✓ Correto!</strong><br>${c.why}` : `<strong>✕ Incorreto.</strong><br>A resposta correta é <b>${c.a[c.ok]}</b>. ${c.why}`,
+        expression: ok ? 'happy' : 'sad', type: ok ? 'good' : 'bad'}) +
+        `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn ${ok ? '' : 'blue'}" onclick="next3()">Continuar →</button></div>`;
+    };
+    window.next3 = () => { idx++; render(); };
+  }
+  render();
+}
+
+/* =========================================================================
+   FASE 4 — MONTE A MEMBRANA (modificado: state.acertos++)
+   ========================================================================= */
+function phase4(){
+  const pieces = [
+    {id:'head',  n:"Cabeças hidrofílicas",  sym:"🔵", target:"outer",   info:"Cabeças polares dos fosfolipídios: ficam voltadas para os meios aquosos."},
+    {id:'tail',  n:"Caudas hidrofóbicas",   sym:"🟨", target:"core",    info:"Caudas apolares se escondem da água no interior da bicamada."},
+    {id:'prot',  n:"Proteína canal",        sym:"🟩", target:"protein", info:"Atravessa a bicamada formando um poro seletivo."},
+    {id:'chol',  n:"Colesterol",            sym:"🟧", target:"core",    info:"Intercalado entre os fosfolipídios, regula a fluidez da membrana."},
+    {id:'glyc',  n:"Glicoproteína",         sym:"🟣", target:"outer",   info:"Carboidratos voltados para o exterior; reconhecimento celular."},
+    {id:'glyco', n:"Glicocálix",            sym:"🌸", target:"outer",   info:"Camada de carboidratos na superfície externa que protege e identifica a célula."}
+  ];
+  let placed = 0; let selected = null;
+
+  $('stage').innerHTML = `
+    <div class="stage-inner">
+      <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+        ${duoBubble({name: 'Membrana', text: `<strong>🧩 Fase 4 · Monte a Membrana</strong><br>Toque numa peça e depois na zona onde ela deve ficar. Acerte todas as 6 para concluir.`, expression: 'md'})}
+        <div class="progress-bar"><i id="p4prog" style="width:0%"></i></div>
+        <div class="buildGrid" style="margin-top:14px">
+          <div class="card"><h3>🧰 Estoque de peças</h3><div id="stock"></div></div>
+          <div class="card"><h3>🧫 Modelo da membrana</h3>
+            <div class="membrane-area" id="membrane-area">
+              <div class="bilayer-deco"></div>
+              <div class="beads-deco">${Array.from({length:11}).map(()=>'<div class="beadcol"><i class="bead"></i><i class="bead"></i></div>').join('')}</div>
+              <div class="dropzone" data-target="outer" style="top:16px;height:84px">MEIO EXTERNO (água)</div>
+              <div class="dropzone" data-target="core" style="top:124px;height:96px;border-color:#b8500a;color:#7a3a00;background:rgba(255,224,130,.35)">NÚCLEO HIDROFÓBICO</div>
+              <div class="dropzone" data-target="protein" style="top:244px;height:84px">ATRAVESSANDO A BICAMADA</div>
+            </div>
+          </div>
+        </div>
+        <div id="p4fb"></div>
+      </div>
+    </div>
+  `;
+
+  $('stock').innerHTML = pieces.map((p, i) => `
+    <div class="piece" data-idx="${i}" onclick="selectPiece(${i})">
+      <span class="sym">${p.sym}</span>
+      <div><b>${p.n}</b><small>${p.info}</small></div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.dropzone').forEach(z => {
+    z.addEventListener('click', () => drop(z.dataset.target, z));
+  });
+
+  window.selectPiece = (i) => {
+    const piece = document.querySelectorAll('.piece')[i];
+    if (piece.classList.contains('placed')) return;
+    document.querySelectorAll('.piece').forEach(p => p.classList.remove('selected'));
+    piece.classList.add('selected');
+    selected = i;
+  };
+
+  window.drop = (target, zoneEl) => {
+    if (selected === null){ toast("Escolha uma peça primeiro 👆"); return; }
+    const p = pieces[selected];
+    const piece = document.querySelectorAll('.piece')[selected];
+    if (p.target === target){
+      piece.classList.add('placed');
+      piece.classList.remove('selected');
+      const tag = document.createElement('span');
+      tag.className = 'tag'; tag.textContent = `${p.sym} ${p.n}`;
+      zoneEl.appendChild(tag);
+      placed++;
+      addXP(40);
+      state.acertos++;
+      $('p4prog').style.width = (placed / 6 * 100) + '%';
+      $('p4fb').innerHTML = duoBubble({name: 'Membrana', text: `<strong>✓ Boa!</strong><br>${p.info}`, expression: 'happy', type: 'good', direction: 'right'});
+      selected = null;
+      if (placed >= 6){
+        addXP(200); complete(3);
+        setTimeout(() => {
+          $('p4fb').innerHTML = duoBubble({name: 'Membrana',
+            text: `<strong>🧬 Membrana funcional!</strong><br>Você reconstruiu o mosaico fluido: cabeças para os meios aquosos, caudas escondidas no interior, proteínas atravessando, colesterol regulando a fluidez e carboidratos no exterior para reconhecimento.`,
+            expression: 'happy', type: 'good'}) +
+            `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn" onclick="goPhase(4)">Próxima fase →</button></div>`;
+        }, 700);
+      }
+    } else {
+      wrongAnswer();
+      $('p4fb').innerHTML = duoBubble({name: 'Membrana', text: `<strong>✕ Posição errada.</strong><br>${p.info}`, expression: 'sad', type: 'bad'});
+    }
+  };
+}
+
+/* =========================================================================
+   FASE 5 — DEFESA (modificado: state.acertos++)
+   ========================================================================= */
+function phase5(){
+  $('stage').innerHTML = `
+    <div class="stage-inner">
+      <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+        ${duoBubble({name: 'Membrana', text: `<strong>🛡️ Fase 5 · Defesa da Célula</strong><br>Toque apenas nos invasores (vermelhos ☠). Não ataque células saudáveis (verdes ✓)!`, expression: 'md'})}
+        <div class="progress-bar"><i id="dprog" style="width:0%"></i></div>
+        <div style="display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap">
+          <div class="stat-pill hearts" style="color:#a32626;background:rgba(255,223,224,.85);border-color:#ffb0b6">❤️ <span id="d-lives">${state.hearts}</span></div>
+          <div class="stat-pill" style="color:#2d6a00;background:rgba(215,255,184,.9);border-color:#a5e87d">🎯 <span id="d-cap">0</span>/12</div>
+          <div class="stat-pill streak" style="color:#8a4a00;background:rgba(255,242,224,.9);border-color:#ffcb85">🔥 <span id="d-combo">0</span></div>
+        </div>
+        <canvas id="def-canvas" width="900" height="440"></canvas>
+        <div id="def-fb" style="margin-top:14px"></div>
+      </div>
+    </div>
+  `;
+
+  const c = $('def-canvas'); const ctx = c.getContext('2d');
+  let captured = 0, lives = state.hearts, combo = 0;
+  let objs = [];
+  for (let i = 0; i < 16; i++){
+    objs.push({x: 60 + Math.random() * 780, y: 50 + Math.random() * 340, r: 17 + Math.random() * 11,
+      bad: i < 11, vx: (Math.random() - .5) * 1.9, vy: (Math.random() - .5) * 1.9, dead: false});
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, c.width, c.height);
+    const g = ctx.createRadialGradient(c.width/2, c.height/2, 80, c.width/2, c.height/2, 500);
+    g.addColorStop(0, '#0f2a1e'); g.addColorStop(1, '#05130d');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+    objs.forEach(o => {
+      if (o.dead) return;
+      o.x += o.vx; o.y += o.vy;
+      if (o.x < 30 || o.x > c.width - 30) o.vx *= -1;
+      if (o.y < 30 || o.y > c.height - 30) o.vy *= -1;
+      ctx.save(); ctx.shadowColor = o.bad ? 'rgba(255,75,75,.8)' : 'rgba(88,204,2,.8)'; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      ctx.fillStyle = o.bad ? '#ff4b4b' : '#58cc02'; ctx.fill(); ctx.restore();
+      ctx.strokeStyle = o.bad ? '#ffc0c0' : '#d7ffb8'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Nunito, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(o.bad ? '☠' : '✓', o.x, o.y + 1);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  $('def-fb').innerHTML = duoBubble({name: 'Membrana',
+    text: `<strong>🎯 Objetivo</strong><br>Capture 12 invasores clicando neles. Cada clique em célula saudável custa 1 ❤️.`,
+    expression: 'md', direction: 'right'});
+
+  c.onclick = e => {
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) * c.width / r.width;
+    const y = (e.clientY - r.top) * c.height / r.height;
+    const hit = objs.find(o => !o.dead && Math.hypot(o.x - x, o.y - y) < o.r + 10);
+    if (!hit) return;
+    if (hit.bad){
+      hit.dead = true;
+      captured++; combo++;
+      const bonus = Math.min(30, combo * 4);
+      addXP(30 + bonus);
+      state.streak = combo;
+      state.acertos++;
+      $('d-cap').textContent = captured;
+      $('d-combo').textContent = combo;
+      $('dprog').style.width = (captured / 12 * 100) + '%';
+      $('def-fb').innerHTML = duoBubble({name: 'Membrana',
+        text: `<strong>✓ Fagocitose iniciada${combo > 1 ? ` 🔥 x${combo}` : ''}</strong><br>Pseudópodes envolvem o invasor e formam um vacúolo. <b>${captured}/12</b>`,
+        expression: 'happy', type: 'good', direction: 'right'});
+      if (captured >= 12){
+        addXP(200); complete(4);
+        setTimeout(() => {
+          $('def-fb').innerHTML = duoBubble({name: 'Membrana',
+            text: `<strong>🛡️ Imunidade garantida!</strong><br>A célula reconheceu e englobou todos os invasores. A fagocitose depende de reconhecimento específico.`,
+            expression: 'happy', type: 'good'}) +
+            `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn" onclick="goPhase(5)">Próxima fase →</button></div>`;
+        }, 400);
+      }
+    } else {
+      lives--; combo = 0;
+      wrongAnswer();
+      $('d-lives').textContent = lives;
+      $('d-combo').textContent = 0;
+      $('def-fb').innerHTML = duoBubble({name: 'Membrana',
+        text: `<strong>✕ Célula saudável!</strong><br>A fagocitose depende de reconhecimento. A célula precisa identificar o alvo como invasor antes de englobá-lo.`,
+        expression: 'sad', type: 'bad', direction: 'right'});
+    }
+  };
+}
+
+/* =========================================================================
+   FASE 6 — MISSÃO FINAL
+   ========================================================================= */
+function phase6(){
+  const cases = [
+    {tag:"Caso 1 · Respiração",
+     q:"Um atleta corre uma maratona. Dentro das células musculares, a concentração de O₂ cai drasticamente. Considerando que O₂ é uma molécula pequena e apolar, como ele entra nas células?",
+     a:["Por transporte ativo, com gasto de ATP","Por difusão simples, seguindo o gradiente de concentração","Por fagocitose, sendo englobado pela membrana","Por osmose, junto com a água"],ok:1,
+     why:"O₂ é pequeno e apolar. Ele atravessa diretamente a bicamada por difusão simples. Quanto maior o consumo celular, mais rápido o O₂ entra — sempre a favor do gradiente."},
+    {tag:"Caso 2 · Hemácia em soro diluído",
+     q:"Uma hemácia é colocada em soro fisiológico muito diluído (hipotônico). O que acontece e por quê?",
+     a:["Ela murcha, porque perde água para o meio","Ela mantém o volume, pois a membrana é impermeável","Ela incha e pode sofrer hemólise, porque a água entra por osmose","Ela fagocita as partículas do meio"],ok:2,
+     why:"Em meio hipotônico, a água entra por osmose através das aquaporinas. Sem parede celular, a hemácia pode se romper — hemólise."},
+    {tag:"Caso 3 · Neurônio após potencial de ação",
+     q:"Após um potencial de ação, o neurônio precisa restaurar rapidamente as concentrações iônicas originais: muito K⁺ dentro e muito Na⁺ fora. Qual mecanismo realiza isso?",
+     a:["Difusão simples pelos canais de vazamento","Bomba de Na⁺/K⁺ com gasto de ATP, contra o gradiente","Osmose pelas aquaporinas","Fagocitose dos íons"],ok:1,
+     why:"Após o potencial de ação, os gradientes foram dissipados. A única forma de restaurá-los contra o gradiente é com transporte ativo: a bomba de Na⁺/K⁺ gasta ATP."},
+    {tag:"Caso 4 · Captação de glicose",
+     q:"Uma célula hepática precisa captar glicose do sangue (onde há muita glicose) sem gastar ATP. Qual a melhor explicação para esse processo?",
+     a:["Transporte ativo com gasto indireto de ATP","Difusão facilitada via proteína GLUT, seguindo o gradiente","Fagocitose da glicose","Difusão simples pela bicamada"],ok:1,
+     why:"A glicose é grande e polar — não atravessa a bicamada sozinha. O GLUT facilita essa passagem sem gastar ATP (difusão facilitada)."},
+    {tag:"Caso 5 · Macrófago em ação",
+     q:"Um macrófago encontra uma bactéria. Ele precisa: (1) reconhecê-la como invasora, (2) envolvê-la com a membrana e (3) digeri-la. Qual conjunto de mecanismos está envolvido?",
+     a:["Difusão simples + osmose + transporte ativo","Reconhecimento por glicoproteínas + fagocitose + digestão em lisossomos","Osmose + difusão facilitada + exocitose","Canais iônicos + bomba de Na⁺/K⁺ + difusão simples"],ok:1,
+     why:"A fagocitose integra várias etapas: glicoproteínas reconhecem o invasor, pseudópodes o envolvem formando um vacúolo, lisossomos digerem o conteúdo."},
+    {tag:"Caso 6 · Reconhecimento imunológico",
+     q:"Em uma transfusão de sangue incompatível, as hemácias do doador são destruídas pelo sistema imune do receptor. Que estrutura da membrana permite esse reconhecimento específico?",
+     a:["Colesterol da bicamada","Glicoproteínas e glicolipídios do glicocálix","Canais iônicos de sódio","Bicamada de fosfolipídios"],ok:1,
+     why:"Os carboidratos das glicoproteínas e glicolipídios formam a 'identidade' química da célula — é por isso que existe tipagem sanguínea."},
+    {tag:"Caso 7 · Colesterol e temperatura",
+     q:"Um pesquisador compara duas membranas: uma rica em colesterol e outra pobre. Em temperatura alta (42°C), qual das duas você espera que seja MENOS fluida?",
+     a:["A rica em colesterol, pois ele restringe o movimento dos fosfolipídios","A pobre em colesterol, pois o colesterol aumenta a fluidez","As duas, igualmente","Nenhuma das duas"],ok:0,
+     why:"Em temperaturas altas, o colesterol atua como 'freio' — reduz a fluidez excessiva. Em temperaturas baixas, evita que a membrana fique rígida demais."},
+    {tag:"Caso 8 · Toxina lipossolúvel",
+     q:"Uma toxina apolar e lipossolúvel é detectada no meio externo de uma célula. Qual é a previsão MAIS CORRETA sobre o que vai acontecer?",
+     a:["Será totalmente bloqueada pela bicamada, independentemente de canais","Poderá atravessar a bicamada por difusão simples, sem precisar de transportador","Só entrará com gasto de ATP pela bomba de Na⁺/K⁺","Será reconhecida pelas glicoproteínas e destruída antes de entrar"],ok:1,
+     why:"Moléculas lipossolúveis tendem a atravessar diretamente a bicamada por difusão simples — é uma limitação da permeabilidade seletiva."}
+  ];
+  let idx = 0;
+  const stage = $('stage');
+  function render(){
+    if (idx >= cases.length){
+      addXP(300); complete(5);
+      stage.innerHTML = `
+        <div class="stage-inner"><div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:26px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+          ${duoBubble({name: 'Membrana', text: `<strong>🏆 Missão cumprida!</strong><br>Você integrou difusão simples, osmose, transporte ativo, difusão facilitada, fagocitose e reconhecimento celular em casos clínicos reais.`, expression: 'happy', type: 'good'})}
+          <div style="display:flex;justify-content:flex-end"><button class="btn" onclick="goPhase(6)">Ir para o Quiz Final →</button></div>
+        </div></div>
+      `;
+      return;
+    }
+    const c = cases[idx];
+    stage.innerHTML = `
+      <div class="stage-inner">
+        <div class="phase-head">
+          <div class="kicker">Fase 6 · ${c.tag} (${idx+1}/${cases.length})</div>
+          <h1>🚨 Missão Membrana</h1>
+          <p>Leia com atenção. Analise gradiente, energia, proteínas e contexto.</p>
+          <div class="progress-bar"><i style="width:${(idx / cases.length) * 100}%"></i></div>
+        </div>
+        <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+          ${duoBubble({name: c.tag, text: c.q, expression: 'thinking'})}
+          <div class="choices" id="p6c">
+            ${c.a.map((t, i) => `<button class="choice" onclick="answer6(${i})">${String.fromCharCode(65+i)} · ${t}</button>`).join('')}
+          </div>
+          <div id="p6fb"></div>
+        </div>
+      </div>
+    `;
+    window.answer6 = (i) => {
+      const btns = document.querySelectorAll('#p6c .choice');
+      btns.forEach(b => b.disabled = true);
+      const ok = i === c.ok;
+      btns[i].classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) btns[c.ok].classList.add('correct');
+      if (ok) correctAnswer(80); else wrongAnswer();
+      $('p6fb').innerHTML = duoBubble({name: 'Membrana',
+        text: ok ? `<strong>✓ Correto!</strong><br>${c.why}` : `<strong>✕ Incorreto.</strong><br>A resposta correta é <b>${c.a[c.ok]}</b>. ${c.why}`,
+        expression: ok ? 'happy' : 'sad', type: ok ? 'good' : 'bad'}) +
+        `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn ${ok ? '' : 'blue'}" onclick="next6()">Continuar →</button></div>`;
+    };
+    window.next6 = () => { idx++; render(); };
+  }
+  render();
+}
+
+/* =========================================================================
+   FASE 7 — QUIZ FINAL (modificado: botão de enviar pontuação)
+   ========================================================================= */
+function phase7(){
+  const quiz = [
+    {q:"Considere uma célula em que os fosfolipídios foram substituídos por moléculas totalmente apolares (sem cabeça polar). Qual seria a consequência mais provável?",
+     a:["A bicamada não se formaria espontaneamente em meio aquoso, comprometendo a barreira","A membrana ficaria mais permeável à água","A célula produziria mais ATP","O colesterol substituiria os fosfolipídios automaticamente"],ok:0,
+     e:"A bicamada existe porque as cabeças polares interagem com a água e as caudas apolares se escondem. Sem cabeças polares, não haveria força para formar bicamada em meio aquoso."},
+    {q:"Um cientista bloqueia experimentalmente TODAS as aquaporinas de uma célula. Qual transporte será MAIS afetado?",
+     a:["Difusão simples de O₂","Transporte ativo de Na⁺","Osmose (entrada/saída rápida de água)","Difusão facilitada de glicose"],ok:2,
+     e:"As aquaporinas aceleram muito a passagem de água. Sem elas, a osmose continua ocorrendo mas fica MUITO mais lenta."},
+    {q:"Uma célula foi tratada com uma droga que impede a produção de ATP. Qual dos processos abaixo continuaria funcionando normalmente?",
+     a:["Bomba de Na⁺/K⁺","Difusão simples de CO₂ para fora da célula","Transporte ativo de glicose contra o gradiente","Fagocitose de bactérias"],ok:1,
+     e:"Difusão simples NÃO gasta energia — depende apenas do gradiente."},
+    {q:"Em uma célula, a concentração de K⁺ é 30x maior dentro do que fora. O K⁺ sai da célula por canais de vazamento, seguindo seu gradiente. Esse tipo de movimento é:",
+     a:["Transporte ativo, com gasto de ATP","Difusão simples pelos canais, sem gasto de ATP","Fagocitose do íon","Osmose"],ok:1,
+     e:"Canais de vazamento permitem a passagem do íon a favor do gradiente, sem gasto de ATP."},
+    {q:"Uma célula animal é colocada em solução isotônica. Nenhuma água entra ou sai. Por que isso ocorre?",
+     a:["A membrana é impermeável à água","As concentrações de soluto são iguais dentro e fora, então não há gradiente osmótico","A célula bombeia água ativamente para fora","O colesterol bloqueia a osmose"],ok:1,
+     e:"Em meio isotônico não há gradiente osmótico. A água atravessa em ambas as direções na mesma velocidade."},
+    {q:"Qual é a diferença ESSENCIAL entre difusão facilitada e transporte ativo?",
+     a:["Difusão facilitada usa proteína, transporte ativo não","Difusão facilitada segue o gradiente sem gastar ATP; transporte ativo vai contra o gradiente e gasta ATP","Difusão facilitada só ocorre com O₂","Transporte ativo não usa proteína"],ok:1,
+     e:"Ambos usam proteínas. A diferença está na direção e na energia."},
+    {q:"Um bebê nasce com uma doença genética em que as glicoproteínas de membrana estão ausentes em todas as células. Que processo seria MAIS comprometido?",
+     a:["Difusão de O₂","Reconhecimento celular e resposta imune","Formação da bicamada","Fluidez da membrana"],ok:1,
+     e:"Sem glicoproteínas (parte do glicocálix), a célula perde sua identidade química."},
+    {q:"Após um potencial de ação, um neurônio gasta grande quantidade de ATP. Qual processo consome essa energia?",
+     a:["Fagocitose de neurotransmissores","Restauração dos gradientes de Na⁺ e K⁺ pela bomba","Difusão simples de O₂","Osmose através das aquaporinas"],ok:1,
+     e:"A bomba de Na⁺/K⁺ é uma das maiores consumidoras de ATP do neurônio."},
+    {q:"Uma toxina age impedindo a formação de vesículas endocíticas. Qual processo será MAIS afetado?",
+     a:["Difusão simples","Osmose","Fagocitose e endocitose em geral","Canais iônicos"],ok:2,
+     e:"Fagocitose, pinocitose e endocitose mediada por receptor dependem de formação de vesículas."},
+    {q:"Uma membrana foi tratada com uma enzima que remove os carboidratos das glicoproteínas. Qual a consequência direta?",
+     a:["Perde a capacidade de reconhecimento celular","Perde a bicamada de fosfolipídios","Perde a fluidez","Perde a capacidade de difusão simples"],ok:0,
+     e:"Ao remover os carboidratos, o glicocálix é comprometido."},
+    {q:"Em relação à permeabilidade seletiva, qual afirmação é MAIS correta?",
+     a:["A membrana deixa passar tudo de forma igual","A membrana só permite a passagem de água","A seletividade depende do tamanho, polaridade, carga e presença de transportadores específicos","A membrana é totalmente impermeável"],ok:2,
+     e:"A permeabilidade seletiva combina propriedades físico-químicas + proteínas transportadoras + gradientes."},
+    {q:"Um estudante afirma: 'a membrana plasmática é uma estrutura rígida e estática'. Por que essa afirmação está ERRADA?",
+     a:["Porque a membrana é fluida: os fosfolipídios e proteínas se movem lateralmente","Porque a membrana é sólida por dentro","Porque a membrana não tem fosfolipídios","Porque ela é feita só de proteínas"],ok:0,
+     e:"A membrana é descrita como um 'mosaico fluido'. As moléculas se movimentam lateralmente."}
+  ];
+  let idx = 0, correct = 0;
+  const stage = $('stage');
+
+  function render(){
+    if (idx >= quiz.length){ finish(); return; }
+    const q = quiz[idx];
+    stage.innerHTML = `
+      <div class="stage-inner">
+        <div class="phase-head">
+          <div class="kicker">Fase 7 · Quiz Final (${idx+1}/${quiz.length})</div>
+          <h1>🎓 Conselho da Membrana</h1>
+          <p>Cada resposta gera explicação completa. Acertos e erros ensinam.</p>
+          <div class="progress-bar"><i style="width:${(idx / quiz.length) * 100}%"></i></div>
+        </div>
+        <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+          ${duoBubble({name: `Questão ${idx+1}/${quiz.length}`, text: q.q, expression: 'thinking'})}
+          <div class="choices" id="p7c">
+            ${q.a.map((t, i) => `<button class="choice" onclick="answer7(${i})">${String.fromCharCode(65+i)} · ${t}</button>`).join('')}
+          </div>
+          <div id="p7fb"></div>
+        </div>
+      </div>
+    `;
+    window.answer7 = (i) => {
+      const btns = document.querySelectorAll('#p7c .choice');
+      btns.forEach(b => b.disabled = true);
+      const ok = i === q.ok;
+      btns[i].classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) btns[q.ok].classList.add('correct');
+      if (ok){ correct++; correctAnswer(60); } else wrongAnswer();
+      $('p7fb').innerHTML = duoBubble({name: 'Membrana',
+        text: ok ? `<strong>✓ Correto!</strong><br>${q.e}` : `<strong>✕ Errado.</strong><br>A resposta correta é <b>${q.a[q.ok]}</b>. ${q.e}`,
+        expression: ok ? 'happy' : 'sad', type: ok ? 'good' : 'bad'}) +
+        `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn ${ok ? '' : 'blue'}" onclick="next7()">Continuar →</button></div>`;
+    };
+    window.next7 = () => { idx++; render(); };
+  }
+
+  function finish(){
+    addXP(500); complete(6);
+    const pct = Math.round(correct / quiz.length * 100);
+    let rank, rankIcon;
+    if (pct >= 90){ rank = "Biólogo(a) Master"; rankIcon = "🧬"; }
+    else if (pct >= 70){ rank = "Pesquisador(a) Júnior"; rankIcon = "🔬"; }
+    else if (pct >= 50){ rank = "Estudante Dedicado"; rankIcon = "📚"; }
+    else { rank = "Iniciante Curioso"; rankIcon = "🌱"; }
+
+    stage.innerHTML = `
+      <div class="stage-inner">
+        <div style="background:#fff;border:2px solid var(--border);border-radius:20px;padding:26px;box-shadow:0 8px 30px rgba(20,60,40,.18)">
+          ${duoBubble({name: 'Membrana',
+            text: `<strong style="font-size:20px">${rankIcon} ${rank}</strong><br><br>Você acertou <b>${correct}/${quiz.length}</b> (${pct}%).<br><br><b>🧠 O que você treinou:</b> mosaico fluido, permeabilidade seletiva, difusão simples, osmose, difusão facilitada, transporte ativo, colesterol, glicoproteínas, glicocálix e fagocitose.<br><br><b>XP final:</b> ${state.score} · <b>Nível:</b> ${state.level}<br><b>Acertos:</b> ${state.acertos} · <b>Erros:</b> ${state.erros}`,
+            expression: 'happy', type: 'good'})}
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap">
+            <button class="btn lg" onclick="submitScore()">💾 Enviar pontuação</button>
+            <button class="btn gray" onclick="restartGame()">↻ Jogar novamente</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.restartGame = () => {
+    resetGameState();
+    renderSidebar(); renderStage(); updateStats();
+  };
+  render();
+}
+
+/* =========================================================================
+   NOVO: SUBMISSÃO DE PONTUAÇÃO E RANKING
+   ========================================================================= */
+async function submitScore(){
+  if (!isAuthenticated()) {
+    toast('Faça login para enviar sua pontuação.');
+    showScreen('auth');
+    return;
+  }
+  if (state.score === 0 && state.acertos === 0 && state.erros === 0) {
+    toast('Jogue pelo menos uma fase antes de enviar.');
+    return;
+  }
+  if (state.score === state.lastSubmittedScore) {
+    toast('Você já enviou essa pontuação. Jogue mais antes de reenviar.');
+    return;
+  }
+  const tempo = state.startTime
+    ? Math.floor((Date.now() - state.startTime) / 1000)
+    : 0;
+  const dto = {
+    pontuacaoTotal: state.score,
+    acertos: state.acertos,
+    erros: state.erros,
+    faseChegada: Math.min(7, state.phase + 1),
+    tempo,
+  };
+  try {
+    await apiSalvarPartida(dto);
+    state.lastSubmittedScore = state.score;
+    toast('✅ Pontuação enviada!');
+    showRanking();
+  } catch (err) {
+    toast('Erro ao enviar: ' + err.message);
+  }
+}
+
+async function showRanking(){
+  showScreen('ranking');
+  const content = document.getElementById('rankingContent');
+  content.innerHTML = '<div class="ranking-loading">Carregando ranking...</div>';
+  try {
+    const list = await apiObterRanking();
+    if (!list || list.length === 0) {
+      content.innerHTML = '<div class="ranking-empty">🌱 Nenhuma partida registrada ainda. Seja o primeiro!</div>';
+      return;
+    }
+    content.innerHTML = list.map((p, i) => `
+      <div class="ranking-item ${i < 3 ? 'ranking-top' : ''} ${auth.email && p.nomeJogador === auth.email ? 'me' : ''}">
+        <div class="ranking-pos">${i + 1}º</div>
+        <div class="ranking-info">
+          <div class="ranking-name">${escapeHtml(p.nomeJogador || 'Jogador')}</div>
+          <div class="ranking-meta">Nível ${p.nivel} · ${p.tempo}s</div>
+        </div>
+        <div class="ranking-score">${p.pontuacaoTotal} XP</div>
+      </div>
+    `).join('');
+  } catch (err) {
+    content.innerHTML = `<div class="ranking-empty">⚠️ Erro ao carregar ranking: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function closeRanking(){
+  document.getElementById('rankingScreen').classList.add('hidden');
+  // Se estiver autenticado e o game app estiver montado, volta pra ele
+  if (document.getElementById('gameApp').innerHTML.trim() !== '') {
+    showScreen('game');
+  } else {
+    showScreen('auth');
+  }
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* =========================================================================
+   NOVO: CONTROLE DE SESSÃO
+   ========================================================================= */
+function updateUserUI(){
+  const el = document.getElementById('userName');
+  const roleEl = document.getElementById('userRole');
+  if (el) el.textContent = auth.email || '—';
+  if (roleEl) roleEl.textContent = (auth.papel === 'ADMIN') ? 'ADMIN' : '';
+}
+
+function enterGame(){
+  resetGameState();
+  showScreen('game');
+  renderSidebar();
+  renderStage();
+  updateStats();
+  updateUserUI();
+}
+
+function logout(){
+  if (!confirm('Sair da conta? O progresso atual da partida não será salvo.')) return;
+  clearAuth();
+  resetGameState();
+  document.getElementById('loginSenha').value = '';
+  document.getElementById('loginCodigo').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('registerError').textContent = '';
+  document.getElementById('registerSuccess').textContent = '';
+  showScreen('auth');
+  switchAuthTab('login');
+  updateUserUI();
+}
+
+/* =========================================================================
+   HANDLERS DE LOGIN / REGISTER
+   ========================================================================= */
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  const email = document.getElementById('loginEmail').value.trim();
+  const senha = document.getElementById('loginSenha').value;
+  const codigo = document.getElementById('loginCodigo').value.trim().toUpperCase();
+  const btn = e.target.querySelector('button[type=submit]');
+  const prevText = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Entrando...';
+  try {
+    await apiLogin(email, senha, codigo);
+    enterGame();
+  } catch (err) {
+    errEl.textContent = '✕ ' + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = prevText;
+  }
+});
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('registerError');
+  const okEl = document.getElementById('registerSuccess');
+  errEl.textContent = ''; okEl.textContent = '';
+  const nome = document.getElementById('registerNome').value.trim();
+  const email = document.getElementById('registerEmail').value.trim();
+  const senha = document.getElementById('registerSenha').value;
+  const btn = e.target.querySelector('button[type=submit]');
+  const prevText = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Criando...';
+  try {
+    await apiRegister(nome, email, senha);
+    okEl.textContent = '✅ Conta criada! O código 2FA foi gerado — pegue no console do servidor e faça login.';
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('loginSenha').value = senha;
+    setTimeout(() => {
+      switchAuthTab('login');
+      document.getElementById('loginCodigo').focus();
+    }, 1400);
+  } catch (err) {
+    errEl.textContent = '✕ ' + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = prevText;
+  }
+});
+
+/* =========================================================================
+   START GAME (modificado: welcome → auth ou game)
+   ========================================================================= */
+function startGame(){
+  const w = document.getElementById('welcomeScreen');
+  w.classList.add('closing');
+  setTimeout(() => {
+    w.classList.add('hidden');
+    if (isAuthenticated()) {
+      enterGame();
+    } else {
+      showScreen('auth');
+      switchAuthTab('login');
+    }
+  }, 480);
+}
+
+/* =========================================================================
+   BOOT — adaptado para decidir tela inicial
+   ========================================================================= */
+updateUserUI();
+renderSidebar();
+renderStage();
+updateStats();
+</script>
+</body>
+</html>
