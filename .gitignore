@@ -1,9 +1,6 @@
-# ==========================================
-# .gitignore para Projeto Spring Boot (com executável)
-# ==========================================
 
 # Compilados e Build (Mantemos o .jar, mas ignoramos o resto)
-target/
+target/*
 !target/*.jar
 
 # IDEs e Editores
@@ -17,9 +14,6 @@ target/
 .DS_Store
 Thumbs.db
 
-# ==========================================
-# SEGURANÇA: NUNCA ENVIE ESTES ARQUIVOS!
-# ==========================================
 # Configurações locais com senhas (MySQL, Gmail, JWT)
 application.properties
 application.yml

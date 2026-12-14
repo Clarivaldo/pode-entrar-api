@@ -43,11 +43,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             // Se o e-mail for válido.
             if (email != null) {
-                // Busca o usuário.
-                var usuario = usuarioRepository.findByEmail(email).orElseThrow();
-                // Autentica no Spring.
-                var auth = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(auth);
+                // Busca o usuário; se não existir mais (foi deletado), não autentica.
+                usuarioRepository.findByEmail(email).ifPresent(usuario -> {
+                    var auth = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                });
             }
         }
         // Continua a requisição.

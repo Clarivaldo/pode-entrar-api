@@ -13,6 +13,8 @@ import org.springframework.http.HttpMethod;
 // Importa autenticação.
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+// Habilita @PreAuthorize nos controllers (ESSENCIAL para o RBAC funcionar)
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -34,6 +36,8 @@ import java.util.Arrays;
 @Configuration
 // Habilita segurança web.
 @EnableWebSecurity
+// Ativa @PreAuthorize nos controllers (AdminController etc.)
+@EnableMethodSecurity
 // Injeção via construtor.
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -54,19 +58,33 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 // Sem sessão (Stateless).
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Regras de rotas.
+                // Regras de rotas (a ordem importa: mais específicas primeiro).
                 .authorizeHttpRequests(auth -> auth
-                        // Libera as rotas do Swagger e do Auth.
+                        // Swagger/documentação: público.
                         .requestMatchers(
-                                "/auth/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/webjars/**"
                         ).permitAll()
-                        // Libera ranking público.
+
+                        // Rotas públicas de autenticação.
+                        .requestMatchers(
+                                "/auth/registrar",
+                                "/auth/login",
+                                "/auth/solicitar-codigo"
+                        ).permitAll()
+
+                        // Ranking: consulta pública.
                         .requestMatchers(HttpMethod.GET, "/partidas/ranking").permitAll()
-                        // O resto exige login.
+
+                        // Área administrativa: SOMENTE ADMIN (RBAC na camada de rota).
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                        // Rotas de jogo e perfil: JOGADOR ou ADMIN autenticados.
+                        .requestMatchers("/partidas/**", "/auth/perfil").hasAnyRole("JOGADOR", "ADMIN")
+
+                        // Qualquer outra rota exige apenas autenticação.
                         .anyRequest().authenticated()
                 )
                 // Adiciona o filtro JWT.
